@@ -52,6 +52,7 @@ export class SidebarComponent {
           name: content.name + ' (Imported)',
           type: content.type || 'HTML',
           syntax: content.syntax || 'HTML',
+          renderEngine: content.renderEngine || (content.type === 'HTML' ? 'THYMELEAF' : 'NONE'),
           content: content.content,
         });
         this.messageService.add({

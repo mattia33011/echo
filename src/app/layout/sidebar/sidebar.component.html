@@ -99,8 +99,8 @@
         class="pi"
         [class.pi-moon]="!themeService.isDarkMode()"
         [class.pi-sun]="themeService.isDarkMode()"
-        [class.text-indigo-400]="themeService.isDarkMode()"
-        [class.text-amber-500]="!themeService.isDarkMode()"
+        [class.text-indigo-400]="!themeService.isDarkMode()"
+        [class.text-amber-500]="themeService.isDarkMode()"
       ></i>
       <span>{{ themeService.isDarkMode() ? 'Switch to Light' : 'Switch to Dark' }}</span>
     </button>

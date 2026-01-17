@@ -21,7 +21,8 @@ export class ImportDialogComponent {
   "name": "My Template",
   "content": "<h1>Hello</h1>",
   "type": "HTML",
-  "syntax": "HTML"
+  "syntax": "HTML",
+  "renderEngine": "THYMELEAF"
 }`;
 
   onUpload(event: any) {

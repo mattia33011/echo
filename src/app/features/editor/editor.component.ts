@@ -14,6 +14,7 @@ import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { TemplateService } from '../../core/services/template.service';
 import { MonacoService } from '../../core/services/monaco.service';
+import { RenderEngineService } from '../../core/services/render-engine.service';
 import { ButtonModule } from 'primeng/button';
 import { DialogService } from 'primeng/dynamicdialog';
 import { VersioningDialogComponent } from '../../shared/dialogs/versioning-dialog.component';
@@ -98,16 +99,19 @@ export class EditorComponent implements OnDestroy {
   }
 
   // Removed ngAfterViewInit as we use the setter
+  // ...
+  renderEngineService = inject(RenderEngineService);
+
+  // ...
+
   private async initEditor(el: ElementRef) {
     if (this.editor) {
-      // If there's an existing editor, dispose it first.
-      // This is crucial when toggling between Splitter and Div layouts.
       this.editor.dispose();
     }
 
     const tmpl = this.template();
 
-    this.editor = await this.monacoService.initMonaco(el.nativeElement, {
+    const editorOptions = {
       value: tmpl?.content || '',
       language: tmpl?.syntax === 'HTML' ? 'html' : 'plaintext',
       theme: this.themeService.isDarkMode() ? 'vs-dark' : 'vs',
@@ -115,7 +119,16 @@ export class EditorComponent implements OnDestroy {
       minimap: { enabled: false },
       scrollBeyondLastLine: false,
       padding: { top: 16, bottom: 16 },
-    });
+    };
+
+    this.editor = await this.monacoService.initMonaco(el.nativeElement, editorOptions);
+
+    // Init Render Engine Support if needed
+    if (tmpl?.renderEngine === 'THYMELEAF') {
+      const monaco = (window as any).monaco;
+      this.renderEngineService.initThymeleaf(monaco);
+      this.renderEngineService.attach(this.editor, monaco);
+    }
 
     // Listen to changes
     this.editor.onDidChangeModelContent(() => {
@@ -125,6 +138,9 @@ export class EditorComponent implements OnDestroy {
   }
 
   private updatePreview(content: string) {
+    if (this.template()?.syntax === 'HTML' && this.template()?.renderEngine === 'THYMELEAF') {
+      content = this.renderEngineService.highlightHtml(content);
+    }
     this.safeContent.set(this.sanitizer.bypassSecurityTrustHtml(content));
   }
 

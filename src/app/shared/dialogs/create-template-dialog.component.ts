@@ -31,6 +31,7 @@ export class CreateTemplateDialogComponent {
       name: this.name,
       type: this.selectedType,
       syntax: this.selectedType === 'HTML' ? 'HTML' : 'TXT',
+      renderEngine: this.selectedType === 'HTML' ? 'THYMELEAF' : 'NONE',
       content: this.selectedType === 'HTML' ? '<h1>Hello World</h1>' : 'Hello World',
     });
 
