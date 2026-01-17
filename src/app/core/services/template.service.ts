@@ -1,35 +1,28 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, inject, signal, computed } from '@angular/core';
 import { Template } from '../models/template.model';
+import { ApiService } from './api.service';
+import { tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TemplateService {
-  private STORAGE_KEY = 'echo_templates';
+  private api = inject(ApiService);
 
   // Signals
   private templatesSig = signal<Template[]>([]);
   readonly templates = computed(() => this.templatesSig());
 
   constructor() {
-    this.loadTemplates();
+    this.refresh();
   }
 
-  private loadTemplates() {
-    const data = localStorage.getItem(this.STORAGE_KEY);
-    if (data) {
-      try {
-        this.templatesSig.set(JSON.parse(data));
-      } catch (e) {
-        console.error('Failed to parse templates', e);
-        this.templatesSig.set([]);
-      }
-    }
-  }
-
-  private saveTemplates(templates: Template[]) {
-    this.templatesSig.set(templates);
-    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(templates));
+  // Load all templates from API
+  refresh() {
+    this.api.getTemplates().subscribe({
+      next: (data) => this.templatesSig.set(data),
+      error: (err) => console.error('Failed to load templates', err),
+    });
   }
 
   getAll(): Template[] {
@@ -40,39 +33,33 @@ export class TemplateService {
     return this.templatesSig().find((t) => t.id === id);
   }
 
-  create(template: Omit<Template, 'id' | 'createdAt' | 'updatedAt' | 'version'>): Template {
-    const newTemplate: Template = {
-      ...template,
-      id: crypto.randomUUID(),
-      version: '1.0.0', // Initial version
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-    };
+  create(template: Omit<Template, 'id' | 'createdAt' | 'updatedAt' | 'version'>) {
+    // Note: We don't return the object directly anymore, but an Observable.
+    // However, the component expects synchronous return or we need to update component logic.
+    // For now, let's return the observable and handle subscription here for state update.
 
-    const current = this.templatesSig();
-    this.saveTemplates([...current, newTemplate]);
-    return newTemplate;
+    // We'll update the component to handle async creation if needed,
+    // but to keep signature compatible for now we might need a promise or just void.
+    // Let's change the signature to return Observable<Template> and update components.
+
+    return this.api.createTemplate(template).pipe(
+      tap({
+        next: (newTemplate) => {
+          this.templatesSig.update((current) => [...current, newTemplate]);
+        },
+      }),
+    );
   }
 
-  update(id: string, updates: Partial<Template>): Template {
-    const current = this.templatesSig();
-    const index = current.findIndex((t) => t.id === id);
-    if (index === -1) throw new Error('Template not found');
-
-    const updatedTemplate = {
-      ...current[index],
-      ...updates,
-      updatedAt: Date.now(),
-    };
-
-    const newTemplates = [...current];
-    newTemplates[index] = updatedTemplate;
-    this.saveTemplates(newTemplates);
-    return updatedTemplate;
-  }
-
-  delete(id: string) {
-    const current = this.templatesSig();
-    this.saveTemplates(current.filter((t) => t.id !== id));
+  update(id: string, updates: Partial<Template>) {
+    return this.api.updateTemplate(id, updates).pipe(
+      tap({
+        next: (updatedTemplate) => {
+          this.templatesSig.update((current) =>
+            current.map((t) => (t.id === id ? updatedTemplate : t)),
+          );
+        },
+      }),
+    );
   }
 }

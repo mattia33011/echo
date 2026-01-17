@@ -189,17 +189,29 @@ export class EditorComponent implements OnDestroy {
 
     ref?.onClose.subscribe((result) => {
       if (result && result.version) {
-        this.templateService.update(currentTmpl.id, {
-          content: content,
-          version: result.version,
-        });
-
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Saved',
-          detail: `Version ${result.version} saved successfully.`,
-          life: 3000,
-        });
+        this.templateService
+          .update(currentTmpl.id, {
+            content: content,
+            version: result.version,
+          })
+          .subscribe({
+            next: () => {
+              this.messageService.add({
+                severity: 'success',
+                summary: 'Saved',
+                detail: `Version ${result.version} saved successfully.`,
+                life: 3000,
+              });
+            },
+            error: (err) => {
+              console.error('Failed to save', err);
+              this.messageService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: 'Failed to save template. API might be unreachable.',
+              });
+            },
+          });
       }
     });
   }

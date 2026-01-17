@@ -48,20 +48,23 @@ export class SidebarComponent {
 
     ref?.onClose.subscribe((content: any) => {
       if (content) {
-        const newTmpl = this.templateService.create({
-          name: content.name + ' (Imported)',
-          type: content.type || 'HTML',
-          syntax: content.syntax || 'HTML',
-          renderEngine: content.renderEngine || (content.type === 'HTML' ? 'THYMELEAF' : 'NONE'),
-          content: content.content,
-        });
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Imported',
-          detail: 'Template imported successfully',
-        });
-        this.router.navigate(['/editor', newTmpl.id]);
-        this.mobileVisible = false;
+        this.templateService
+          .create({
+            name: content.name + ' (Imported)',
+            type: content.type || 'HTML',
+            syntax: content.syntax || 'HTML',
+            renderEngine: content.renderEngine || (content.type === 'HTML' ? 'THYMELEAF' : 'NONE'),
+            content: content.content,
+          })
+          .subscribe((newTmpl) => {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Imported',
+              detail: 'Template imported successfully',
+            });
+            this.router.navigate(['/editor', newTmpl.id]);
+            this.mobileVisible = false;
+          });
       }
     });
   }

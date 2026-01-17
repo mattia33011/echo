@@ -27,15 +27,21 @@ export class CreateTemplateDialogComponent {
   create() {
     if (!this.name.trim()) return;
 
-    const newTemplate = this.templateService.create({
+    const templateData = {
       name: this.name,
       type: this.selectedType,
       syntax: this.selectedType === 'HTML' ? 'HTML' : 'TXT',
       renderEngine: this.selectedType === 'HTML' ? 'THYMELEAF' : 'NONE',
       content: this.selectedType === 'HTML' ? '<h1>Hello World</h1>' : 'Hello World',
-    });
+    };
 
-    this.ref.close(newTemplate);
+    // Cast as any or fix type definition if needed, but TemplateService expects this shape
+    this.templateService.create(templateData as any).subscribe({
+      next: (newTemplate) => {
+        this.ref.close(newTemplate);
+      },
+      error: (err) => console.error(err),
+    });
   }
 
   @HostListener('document:keydown.escape', ['$event'])

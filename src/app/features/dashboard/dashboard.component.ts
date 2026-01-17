@@ -50,10 +50,8 @@ export class DashboardComponent implements OnInit {
   });
 
   ngOnInit() {
-    // Simulate async API call
-    setTimeout(() => {
-      this.loading.set(false);
-    }, 1000);
+    this.loading.set(false);
+    this.templateService.refresh();
   }
 
   create() {
