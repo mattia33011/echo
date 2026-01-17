@@ -1,0 +1,103 @@
+<div
+  class="h-full w-full p-8 overflow-auto bg-gradient-to-br from-slate-50 to-slate-100 dark:from-zinc-950 dark:to-zinc-900"
+>
+  <div class="max-w-6xl mx-auto space-y-8">
+    <!-- Header -->
+    <div class="flex justify-between items-center animate-fade-in-down">
+      <div>
+        <h1
+          class="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-teal-500 to-blue-600 dark:from-teal-400 dark:to-blue-400 mb-2"
+        >
+          Welcome back to Echo
+        </h1>
+        <p class="text-slate-500 dark:text-zinc-400 text-lg font-light">
+          Manage your HTML or Plain Text templates with ease.
+        </p>
+      </div>
+
+      <p-button
+        label="Create Template"
+        icon="pi pi-plus"
+        (onClick)="create()"
+        styleClass="p-button-rounded p-button-lg shadow-lg hover:shadow-xl transition-shadow duration-300"
+      ></p-button>
+    </div>
+
+    <!-- Template Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div
+        *ngFor="let tmpl of templateService.templates(); let i = index"
+        class="animate-fade-in-up"
+        [style.animation-delay]="i * 100 + 'ms'"
+      >
+        <div
+          class="glass-panel rounded-xl p-6 h-full transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl group cursor-pointer relative overflow-hidden"
+          [routerLink]="['/editor', tmpl.id]"
+        >
+          <!-- Decorative gradient blob -->
+          <div
+            class="absolute -top-10 -right-10 w-32 h-32 bg-teal-500/10 rounded-full blur-3xl group-hover:bg-teal-500/20 transition-all duration-500"
+          ></div>
+
+          <div class="relative z-10 flex flex-col h-full">
+            <div class="flex justify-between items-start mb-4">
+              <div
+                class="p-3 rounded-lg bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400"
+              >
+                <i class="pi" [ngClass]="tmpl.type === 'HTML' ? 'pi-code' : 'pi-file'"></i>
+              </div>
+              <span
+                class="px-2 py-1 text-xs font-medium rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400"
+              >
+                v{{ tmpl.version }}
+              </span>
+            </div>
+
+            <h3
+              class="text-xl font-semibold text-slate-800 dark:text-zinc-100 mb-2 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
+            >
+              {{ tmpl.name }}
+            </h3>
+
+            <p class="text-sm text-slate-500 dark:text-zinc-400 mb-6 flex-1 line-clamp-2">
+              {{ tmpl.type }} Template • Last updated {{ tmpl.updatedAt | date: 'mediumDate' }}
+            </p>
+
+            <div
+              class="flex gap-3 mt-auto opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-y-2 group-hover:translate-y-0"
+            >
+              <button
+                class="flex-1 py-2 px-4 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-teal-50 dark:hover:bg-teal-900/40 text-sm font-medium transition-colors"
+                (click)="$event.stopPropagation(); router.navigate(['/editor', tmpl.id])"
+              >
+                Edit
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div
+      *ngIf="templateService.templates().length === 0"
+      class="text-center py-20 glass-panel rounded-2xl animate-fade-in"
+    >
+      <div
+        class="w-24 h-24 bg-slate-50 dark:bg-zinc-900 rounded-full flex items-center justify-center mx-auto mb-6"
+      >
+        <i class="pi pi-inbox text-4xl text-slate-300 dark:text-zinc-700"></i>
+      </div>
+      <h3 class="text-xl font-semibold text-slate-900 dark:text-zinc-100 mb-2">No templates yet</h3>
+      <p class="text-slate-500 dark:text-zinc-400 mb-8 max-w-md mx-auto">
+        Create your first template to get started with Echo's powerful editor.
+      </p>
+      <p-button
+        label="Create First Template"
+        icon="pi pi-plus"
+        (onClick)="create()"
+        [rounded]="true"
+      ></p-button>
+    </div>
+  </div>
+</div>

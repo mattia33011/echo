@@ -1,0 +1,90 @@
+<div
+  class="h-full flex flex-col bg-gradient-to-br from-slate-50 to-slate-100 dark:from-zinc-950 dark:to-zinc-900"
+>
+  <!-- Glass Header -->
+  <div
+    class="p-4 border-b border-white/20 dark:border-white/5 flex justify-between items-center glass z-10"
+  >
+    <div class="flex items-center gap-4">
+      <p-button
+        icon="pi pi-arrow-left"
+        [rounded]="true"
+        [text]="true"
+        routerLink="/"
+        pTooltip="Back to Dashboard"
+        styleClass="hover:bg-teal-50 dark:hover:bg-teal-900/20 text-slate-700 dark:text-zinc-200"
+      ></p-button>
+      <div>
+        <h2
+          class="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-700 to-slate-900 dark:from-zinc-100 dark:to-zinc-300"
+        >
+          {{ template()?.name || 'Loading...' }}
+        </h2>
+        <div class="text-xs text-slate-500 font-medium flex items-center gap-2">
+          <span
+            class="px-2 py-0.5 rounded-full bg-teal-100/50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-400"
+          >
+            v{{ template()?.version }}
+          </span>
+          <span>{{ template()?.type }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <p-button
+        [label]="showPreview() ? 'Hide Preview' : 'Show Preview'"
+        [icon]="showPreview() ? 'pi pi-eye-slash' : 'pi pi-eye'"
+        (onClick)="togglePreview()"
+        [outlined]="true"
+        severity="secondary"
+        styleClass="glass hover:bg-white/50 dark:hover:bg-zinc-800/50"
+      ></p-button>
+      <p-button
+        label="Save"
+        icon="pi pi-save"
+        (onClick)="save()"
+        [disabled]="!template()"
+        styleClass="bg-gradient-to-r from-teal-500 to-emerald-500 border-none hover:shadow-lg hover:shadow-teal-500/20 transition-all font-medium"
+      ></p-button>
+    </div>
+  </div>
+
+  <div class="flex-1 flex overflow-hidden relative">
+    <!-- Editor Pane -->
+    <ng-container *ngIf="showPreview(); else fullEditor">
+      <p-splitter
+        [panelSizes]="[50, 50]"
+        class="h-full w-full"
+        styleClass="h-full border-none bg-transparent"
+        [minSizes]="[10, 10]"
+      >
+        <ng-template pTemplate>
+          <div class="h-full w-full relative bg-white/80 dark:bg-zinc-950/80 backdrop-blur-sm">
+            <div #editorContainer class="absolute inset-0"></div>
+          </div>
+        </ng-template>
+        <ng-template pTemplate>
+          <div
+            class="h-full w-full bg-slate-50/50 dark:bg-black/50 p-4 overflow-auto border-l border-white/20 dark:border-white/5 backdrop-blur-sm"
+          >
+            <h3
+              class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-2"
+            >
+              <i class="pi pi-eye"></i> Preview
+            </h3>
+            <div
+              class="prose dark:prose-invert max-w-none border rounded-xl border-slate-200/50 dark:border-zinc-800/50 p-6 shadow-sm min-h-[200px] bg-white dark:bg-zinc-900"
+              [innerHTML]="safeContent()"
+            ></div>
+          </div>
+        </ng-template>
+      </p-splitter>
+    </ng-container>
+
+    <ng-template #fullEditor>
+      <div class="h-full w-full relative bg-white dark:bg-zinc-950">
+        <div #editorContainer class="absolute inset-0"></div>
+      </div>
+    </ng-template>
+  </div>
+</div>

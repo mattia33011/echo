@@ -1,0 +1,135 @@
+<div class="flex flex-col gap-6">
+  <div
+    class="p-6 bg-gradient-to-br from-slate-50 to-slate-100 dark:from-zinc-900 dark:to-zinc-800 rounded-xl text-center border border-slate-200 dark:border-zinc-700"
+  >
+    <h3 class="text-xs uppercase tracking-wider font-bold text-slate-400 dark:text-zinc-500 mb-2">
+      Current Version
+    </h3>
+    <p
+      class="text-4xl font-bold bg-gradient-to-r from-teal-500 to-emerald-500 bg-clip-text text-transparent"
+    >
+      {{ config.data.currentVersion }}
+    </p>
+  </div>
+
+  <div class="flex flex-col gap-3">
+    <label class="text-sm font-semibold text-slate-700 dark:text-zinc-300">Select Increment</label>
+
+    <div class="flex flex-col gap-3">
+      <!-- Patch -->
+      <div
+        class="group flex items-center gap-4 p-4 border rounded-xl cursor-pointer transition-all duration-200 relative overflow-hidden"
+        [class.border-teal-500]="incrementType === 'PATCH'"
+        [class.bg-teal-50]="incrementType === 'PATCH'"
+        [class.dark:bg-teal-900/10]="incrementType === 'PATCH'"
+        [class.border-slate-200]="incrementType !== 'PATCH'"
+        [class.dark:border-zinc-700]="incrementType !== 'PATCH'"
+        (click)="incrementType = 'PATCH'"
+      >
+        <div class="flex items-center">
+          <p-radioButton
+            name="incrementType"
+            value="PATCH"
+            [(ngModel)]="incrementType"
+            inputId="patch"
+          ></p-radioButton>
+        </div>
+        <div class="flex-1">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-slate-700 dark:text-zinc-200">Patch</span>
+            <span
+              class="px-2 py-0.5 rounded text-xs font-bold bg-slate-200 dark:bg-zinc-700 text-slate-600 dark:text-zinc-300"
+            >
+              v{{ getNextVersion('PATCH') }}
+            </span>
+          </div>
+          <div class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+            Bug fixes and minor tweaks
+          </div>
+        </div>
+      </div>
+
+      <!-- Minor -->
+      <div
+        class="group flex items-center gap-4 p-4 border rounded-xl cursor-pointer transition-all duration-200 relative overflow-hidden"
+        [class.border-teal-500]="incrementType === 'MINOR'"
+        [class.bg-teal-50]="incrementType === 'MINOR'"
+        [class.dark:bg-teal-900/10]="incrementType === 'MINOR'"
+        [class.border-slate-200]="incrementType !== 'MINOR'"
+        [class.dark:border-zinc-700]="incrementType !== 'MINOR'"
+        (click)="incrementType = 'MINOR'"
+      >
+        <div class="flex items-center">
+          <p-radioButton
+            name="incrementType"
+            value="MINOR"
+            [(ngModel)]="incrementType"
+            inputId="minor"
+          ></p-radioButton>
+        </div>
+        <div class="flex-1">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-slate-700 dark:text-zinc-200">Minor</span>
+            <span
+              class="px-2 py-0.5 rounded text-xs font-bold bg-slate-200 dark:bg-zinc-700 text-slate-600 dark:text-zinc-300"
+            >
+              v{{ getNextVersion('MINOR') }}
+            </span>
+          </div>
+          <div class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+            New features (backwards compatible)
+          </div>
+        </div>
+      </div>
+
+      <!-- Major -->
+      <div
+        class="group flex items-center gap-4 p-4 border rounded-xl cursor-pointer transition-all duration-200 relative overflow-hidden"
+        [class.border-teal-500]="incrementType === 'MAJOR'"
+        [class.bg-teal-50]="incrementType === 'MAJOR'"
+        [class.dark:bg-teal-900/10]="incrementType === 'MAJOR'"
+        [class.border-slate-200]="incrementType !== 'MAJOR'"
+        [class.dark:border-zinc-700]="incrementType !== 'MAJOR'"
+        (click)="incrementType = 'MAJOR'"
+      >
+        <div class="flex items-center">
+          <p-radioButton
+            name="incrementType"
+            value="MAJOR"
+            [(ngModel)]="incrementType"
+            inputId="major"
+          ></p-radioButton>
+        </div>
+        <div class="flex-1">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-slate-700 dark:text-zinc-200">Major</span>
+            <span
+              class="px-2 py-0.5 rounded text-xs font-bold bg-slate-200 dark:bg-zinc-700 text-slate-600 dark:text-zinc-300"
+            >
+              v{{ getNextVersion('MAJOR') }}
+            </span>
+          </div>
+          <div class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+            Breaking changes and big updates
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-end gap-3 mt-4 pt-4 border-t border-slate-100 dark:border-zinc-800">
+    <p-button
+      label="Cancel"
+      (onClick)="cancel()"
+      [text]="true"
+      severity="secondary"
+      styleClass="hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-500 dark:text-zinc-400"
+    ></p-button>
+    <p-button
+      label="Save & Version"
+      icon="pi pi-check"
+      (onClick)="save()"
+      styleClass="bg-gradient-to-r from-teal-500 to-emerald-500 border-none hover:shadow-lg hover:shadow-teal-500/20 transition-all font-medium"
+    ></p-button>
+  </div>
+</div>
