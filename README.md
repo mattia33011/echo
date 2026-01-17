@@ -1,59 +1,109 @@
-# Echo
+# Echo - Advanced Template Editor
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.1.0.
+**Echo** is a modern, web-based IDE designed for creating, editing, and managing HTML and text-based templates. It leverages the power of Angular 21, PrimeNG, and Monaco Editor to provide a premium developer experience with features like live Thymeleaf preview, semantic versioning, and real-time syntax highlighting.
 
-## Development server
+## Key Features
 
-To start a local development server, run:
+### 1. Powerful Template Editor
+
+- **Monaco Editor Integration**: Full code editing experience with syntax highlighting.
+- **Thymeleaf Support**: Intelligent autocomplete for variables (`user.firstname`) and syntax highlighting for Thymeleaf attributes.
+- **Live Preview**: Real-time splitting view showing how the template renders.
+  - **Smart Chips**: Thymeleaf variables are visually rendered as interactive chips in the preview pane.
+
+### 2. Template Management
+
+- **Dashboard**: Centralized hub to view, search, and manage templates.
+- **CRUD Operations**: Complete creation, read, update, and delete flows.
+- **Export**: Ability to export templates to JSON for portability.
+
+### 3. Version Control
+
+- **Semantic Versioning**: Enforced workflow for saving changes (Patch, Minor, Major increments).
+- **History**: Tracks `createdAt`, `updatedAt`, and version numbers.
+
+### 4. Customizable UI
+
+- **Themes**: Built-in Dark and Light modes with persistent user preference.
+- **Modern Design**: Built with PrimeNG's Aura theme and customized with a Tailwind-based "EchoTheme" preset.
+
+## Next Steps
+
+- **Drag and Drop**: Add drag and drop functionality to the template editor.
+- **AI Assistant**: Add an AI assistant to help with template creation.
+
+## Disclaimer
+
+**This project is developed using Antigravity**:  
+I started this project to try Antigravity and I'm impressed with its capabilities.  
+It helped me to create this project in a very short time, so i decided to share it with the world.  
+In the future i will complete this project with new features and improvements, it is not just a demo.
+
+## Technology Stack
+
+- **Frontend**: Angular 21 (Standalone, Signals, RxJS)
+- **UI Components**: PrimeNG 18+
+- **Styling**: Tailwind CSS v4
+- **Editor**: Monaco Editor
+- **Backend (Mock)**: Node.js + Express (In-memory database)
+
+## ⚡ Getting Started
+
+### Prerequisites
+
+- Node.js (v18+ recommended)
+- npm
+
+### Installation
+
+1.  Clone the repository:
+
+    ```bash
+    git clone <repository-url>
+    cd echo
+    ```
+
+2.  Install dependencies:
+    ```bash
+    npm install
+    # Also install dependencies for the mock server
+    cd mock-server && npm install && cd ..
+    ```
+
+### Run Development Server
+
+The easiest way to run the application is using the `mock` script, which starts both the Angular frontend and the Express mock backend concurrently:
 
 ```bash
-ng serve
+npm run mock
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- **Frontend**: `http://localhost:4200`
+- **Mock API**: `http://localhost:3000`
 
-## Code scaffolding
+### Manual Start
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+If you prefer running them separately:
 
-```bash
-ng generate component component-name
-```
+1.  **Start Backend**:
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+    ```bash
+    node mock-server/server.js
+    ```
 
-```bash
-ng generate --help
-```
+2.  **Start Frontend**:
+    ```bash
+    ng serve
+    ```
 
-## Building
+## Project Structure
 
-To build the project run:
+- `src/app/core`: Singleton services (API, Theme, Template, RenderEngine).
+- `src/app/features`: Feature modules (Dashboard, Editor).
+- `src/app/shared`: Reusable components and dialogs.
+- `mock-server/`: Express.js implementation of the mock backend.
+- `mocks/`: (Deprecated) Old Mockoon configuration.
 
-```bash
-ng build
-```
+## License
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+This project is licensed under the MIT License.
