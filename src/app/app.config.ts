@@ -7,6 +7,8 @@ import { DialogService } from 'primeng/dynamicdialog';
 
 import { routes } from './app.routes';
 
+import { MessageService } from 'primeng/api';
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
@@ -21,5 +23,6 @@ export const appConfig: ApplicationConfig = {
       },
     }),
     DialogService,
+    MessageService,
   ],
 };

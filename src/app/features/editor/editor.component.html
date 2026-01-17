@@ -40,6 +40,15 @@
         styleClass="glass hover:bg-white/50 dark:hover:bg-zinc-800/50"
       ></p-button>
       <p-button
+        icon="pi pi-download"
+        [rounded]="true"
+        [text]="true"
+        pTooltip="Export JSON"
+        severity="secondary"
+        styleClass="glass hover:bg-white/50 dark:hover:bg-zinc-800/50 mr-2"
+        (onClick)="exportTemplate()"
+      ></p-button>
+      <p-button
         label="Save"
         icon="pi pi-save"
         (onClick)="save()"

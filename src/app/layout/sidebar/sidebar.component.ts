@@ -5,9 +5,12 @@ import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 import { DrawerModule } from 'primeng/drawer';
 import { DialogService } from 'primeng/dynamicdialog';
+import { MessageService } from 'primeng/api';
+
 import { TemplateService } from '../../core/services/template.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { CreateTemplateDialogComponent } from '../../shared/dialogs/create-template-dialog.component';
+import { ImportDialogComponent } from '../../shared/dialogs/import-dialog.component';
 
 @Component({
   selector: 'app-sidebar',
@@ -26,12 +29,40 @@ export class SidebarComponent {
   templateService = inject(TemplateService);
   themeService = inject(ThemeService);
   dialogService = inject(DialogService);
+  messageService = inject(MessageService);
   router = inject(Router);
 
   mobileVisible = false;
 
   toggleMobile() {
     this.mobileVisible = !this.mobileVisible;
+  }
+
+  importTemplate() {
+    const ref = this.dialogService.open(ImportDialogComponent, {
+      header: 'Import Template',
+      width: '500px',
+      modal: true,
+      closeOnEscape: true,
+    });
+
+    ref?.onClose.subscribe((content: any) => {
+      if (content) {
+        const newTmpl = this.templateService.create({
+          name: content.name + ' (Imported)',
+          type: content.type || 'HTML',
+          syntax: content.syntax || 'HTML',
+          content: content.content,
+        });
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Imported',
+          detail: 'Template imported successfully',
+        });
+        this.router.navigate(['/editor', newTmpl.id]);
+        this.mobileVisible = false;
+      }
+    });
   }
 
   create() {
@@ -45,6 +76,12 @@ export class SidebarComponent {
 
     ref?.onClose.subscribe((newTemplate) => {
       if (newTemplate) {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Created',
+          detail: `Template "${newTemplate.name}" created successfully.`,
+          life: 3000,
+        });
         this.router.navigate(['/editor', newTemplate.id]);
         this.mobileVisible = false;
       }

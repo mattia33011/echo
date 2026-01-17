@@ -28,17 +28,29 @@
         Echo
       </h1>
     </div>
-    <p-button
-      icon="pi pi-plus"
-      [rounded]="true"
-      [text]="true"
-      severity="secondary"
-      pTooltip="New Template"
-      tooltipPosition="bottom"
-      styleClass="hover:bg-teal-50 dark:hover:bg-teal-900/20 text-teal-600 dark:text-teal-400 transition-colors"
-      (onClick)="create()"
-    >
-    </p-button>
+    <div class="flex gap-1">
+      <p-button
+        icon="pi pi-upload"
+        [rounded]="true"
+        [text]="true"
+        severity="secondary"
+        pTooltip="Import Template"
+        tooltipPosition="bottom"
+        styleClass="hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-500 dark:text-zinc-500 transition-colors"
+        (onClick)="importTemplate()"
+      ></p-button>
+
+      <p-button
+        icon="pi pi-plus"
+        [rounded]="true"
+        [text]="true"
+        severity="secondary"
+        pTooltip="New Template"
+        tooltipPosition="bottom"
+        styleClass="hover:bg-teal-50 dark:hover:bg-teal-900/20 text-teal-600 dark:text-teal-400 transition-colors"
+        (onClick)="create()"
+      ></p-button>
+    </div>
   </div>
 
   <!-- Template List -->

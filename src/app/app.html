@@ -1,24 +1,9 @@
-<div
-  class="flex h-screen bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 transition-colors duration-300 antialiased font-sans"
->
-  <app-sidebar #sidebar></app-sidebar>
-  <main class="flex-1 flex flex-col overflow-hidden relative">
+<p-toast></p-toast>
     <div
-      class="md:hidden p-4 border-b border-slate-200 dark:border-zinc-800 flex items-center bg-white dark:bg-zinc-950 shrink-0"
+      class="h-screen w-screen flex overflow-hidden bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-50 transition-colors duration-300"
     >
-      <p-button
-        icon="pi pi-bars"
-        [rounded]="true"
-        [text]="true"
-        (onClick)="sidebar.toggleMobile()"
-      ></p-button>
-      <span
-        class="font-bold ml-2 text-lg bg-gradient-to-r from-teal-500 to-emerald-500 bg-clip-text text-transparent"
-        >Echo</span
-      >
+      <app-sidebar class="shrink-0 z-50"></app-sidebar>
+      <main class="flex-1 overflow-auto relative">
+        <router-outlet></router-outlet>
+      </main>
     </div>
-    <div class="flex-1 overflow-hidden relative">
-      <router-outlet></router-outlet>
-    </div>
-  </main>
-</div>

@@ -17,11 +17,11 @@ import { MonacoService } from '../../core/services/monaco.service';
 import { ButtonModule } from 'primeng/button';
 import { DialogService } from 'primeng/dynamicdialog';
 import { VersioningDialogComponent } from '../../shared/dialogs/versioning-dialog.component';
+import { MessageService } from 'primeng/api';
 import { ThemeService } from '../../core/services/theme.service';
-
 import { SplitterModule } from 'primeng/splitter';
 import { ToggleButtonModule } from 'primeng/togglebutton';
-import { FormsModule } from '@angular/forms'; // For toggle button ngModel
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { TooltipModule } from 'primeng/tooltip';
 
@@ -46,6 +46,7 @@ export class EditorComponent implements OnDestroy {
   monacoService = inject(MonacoService);
   dialogService = inject(DialogService);
   themeService = inject(ThemeService);
+  messageService = inject(MessageService);
   sanitizer = inject(DomSanitizer);
 
   // Signal for preview visibility
@@ -131,6 +132,29 @@ export class EditorComponent implements OnDestroy {
     this.showPreview.update((v) => !v);
   }
 
+  exportTemplate() {
+    const tmpl = this.template();
+    if (!tmpl) return;
+
+    const dataStr =
+      'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(tmpl, null, 2));
+    const downloadAnchorNode = document.createElement('a');
+    downloadAnchorNode.setAttribute('href', dataStr);
+    downloadAnchorNode.setAttribute(
+      'download',
+      `${tmpl.name.replace(/\s+/g, '_')}_v${tmpl.version}.json`,
+    );
+    document.body.appendChild(downloadAnchorNode); // required for firefox
+    downloadAnchorNode.click();
+    downloadAnchorNode.remove();
+
+    this.messageService.add({
+      severity: 'info',
+      summary: 'Exported',
+      detail: 'Template exported to JSON',
+    });
+  }
+
   save() {
     const content = this.editor.getValue();
     const currentTmpl = this.template();
@@ -152,6 +176,13 @@ export class EditorComponent implements OnDestroy {
         this.templateService.update(currentTmpl.id, {
           content: content,
           version: result.version,
+        });
+
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Saved',
+          detail: `Version ${result.version} saved successfully.`,
+          life: 3000,
         });
       }
     });
