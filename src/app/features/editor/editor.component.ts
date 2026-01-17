@@ -53,15 +53,13 @@ export class EditorComponent implements OnDestroy {
   // Signal for preview visibility
   showPreview = signal(true);
 
-  // We use a setter to detect when the editor container is available in the DOM
-  @ViewChild('editorContainer') set editorContainer(el: ElementRef | undefined) {
-    if (el) {
-      this.initEditor(el);
-    }
-  }
-
   private editor: any; // Monaco Editor instance
-  private _template = computed(() => this.templateService.getById(this.id()!));
+
+  // Computed template from store (reactive)
+  private _template = computed(() => {
+    const id = this.id();
+    return id ? this.templateService.getById(id) : undefined;
+  });
 
   // Public signal for template
   template = this._template;
@@ -69,7 +67,29 @@ export class EditorComponent implements OnDestroy {
   // Safe HTML content for preview
   safeContent = signal<SafeHtml>('');
 
+  // Helper to store ref
+  private editorContainerRef: ElementRef | undefined;
+
+  // We use a setter to detect when the editor container is available in the DOM
+  @ViewChild('editorContainer') set editorContainer(el: ElementRef | undefined) {
+    this.editorContainerRef = el;
+    if (el && this.template()) {
+      this.initEditor(el);
+    }
+  }
+
   constructor() {
+    // Trigger fetch when ID changes
+    effect(() => {
+      const id = this.id();
+      if (id) {
+        // This will fetch from API and update the store, which updates _template signal above
+        this.templateService.get(id).subscribe({
+          error: (err) => console.error('Failed to load template', err),
+        });
+      }
+    });
+
     // Update theme
     effect(() => {
       const isDark = this.themeService.isDarkMode();
@@ -93,6 +113,8 @@ export class EditorComponent implements OnDestroy {
             const monaco = (window as any).monaco;
             monaco.editor.setModelLanguage(model, lang);
           }
+        } else if (this.editorContainerRef) {
+          this.initEditor(this.editorContainerRef);
         }
       }
     });

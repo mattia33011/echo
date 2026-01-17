@@ -2,6 +2,7 @@ import { Injectable, inject, signal, computed } from '@angular/core';
 import { Template } from '../models/template.model';
 import { ApiService } from './api.service';
 import { tap } from 'rxjs/operators';
+import { of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -59,6 +60,24 @@ export class TemplateService {
             current.map((t) => (t.id === id ? updatedTemplate : t)),
           );
         },
+      }),
+    );
+  }
+
+  get(id: string) {
+    const existing = this.getById(id);
+    if (existing) {
+      return of(existing);
+    }
+    return this.api.getTemplateById(id).pipe(
+      tap((template) => {
+        // Optimistically add to store if not present (optional, but good for cache)
+        this.templatesSig.update((current) => {
+          if (!current.find((t) => t.id === template.id)) {
+            return [...current, template];
+          }
+          return current;
+        });
       }),
     );
   }
