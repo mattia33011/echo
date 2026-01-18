@@ -29,7 +29,11 @@
                 "output": "/assets/monaco/vs"
               }
             ],
-            "styles": ["src/styles.css"]
+            "styles": ["src/styles.css"],
+            "scripts": [
+              "public/vanta-scripts/three.min.js",
+              "public/vanta-scripts/vanta.waves.min.js"
+            ]
           },
           "configurations": {
             "production": {
