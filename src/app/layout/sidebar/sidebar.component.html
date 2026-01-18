@@ -55,38 +55,38 @@
 
   <!-- Template List -->
   <div class="flex-1 overflow-y-auto p-3 space-y-2">
-    <div
-      *ngIf="templateService.templates().length === 0"
-      class="text-center p-8 text-slate-400 dark:text-zinc-500 text-sm italic"
-    >
-      No templates created yet.
-    </div>
+    @if (templateService.templates().length === 0) {
+      <div class="text-center p-8 text-slate-400 dark:text-zinc-500 text-sm italic">
+        No templates created yet.
+      </div>
+    }
 
-    <a
-      *ngFor="let tmpl of templateService.templates()"
-      [routerLink]="['/editor', tmpl.id]"
-      routerLinkActive="bg-white shadow-sm ring-1 ring-slate-200 dark:bg-zinc-800 dark:ring-zinc-700"
-      (click)="mobileVisible = false"
-      class="block p-3 rounded-xl hover:bg-white/60 dark:hover:bg-zinc-800/60 transition-all duration-200 cursor-pointer group border border-transparent hover:border-slate-200 dark:hover:border-zinc-700"
-    >
-      <div class="flex items-center justify-between mb-1">
-        <span
-          class="font-medium truncate text-slate-700 dark:text-zinc-200 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
-          >{{ tmpl.name }}</span
-        >
-        <span
-          class="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider bg-slate-100 dark:bg-zinc-900 text-slate-500 dark:text-zinc-500"
-        >
-          {{ tmpl.type }}
-        </span>
-      </div>
-      <div class="flex justify-between items-center text-xs text-slate-400 dark:text-zinc-500">
-        <span>v{{ tmpl.version }}</span>
-        <span class="opacity-0 group-hover:opacity-100 transition-opacity">
-          <i class="pi pi-chevron-right text-[10px]"></i>
-        </span>
-      </div>
-    </a>
+    @for (tmpl of templateService.templates(); track tmpl.id) {
+      <a
+        [routerLink]="['/editor', tmpl.id]"
+        routerLinkActive="bg-white shadow-sm ring-1 ring-slate-200 dark:bg-zinc-800 dark:ring-zinc-700"
+        (click)="mobileVisible = false"
+        class="block p-3 rounded-xl hover:bg-white/60 dark:hover:bg-zinc-800/60 transition-all duration-200 cursor-pointer group border border-transparent hover:border-slate-200 dark:hover:border-zinc-700"
+      >
+        <div class="flex items-center justify-between mb-1">
+          <span
+            class="font-medium truncate text-slate-700 dark:text-zinc-200 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
+            >{{ tmpl.name }}</span
+          >
+          <span
+            class="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider bg-slate-100 dark:bg-zinc-900 text-slate-500 dark:text-zinc-500"
+          >
+            {{ tmpl.type }}
+          </span>
+        </div>
+        <div class="flex justify-between items-center text-xs text-slate-400 dark:text-zinc-500">
+          <span>v{{ tmpl.version }}</span>
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity">
+            <i class="pi pi-chevron-right text-[10px]"></i>
+          </span>
+        </div>
+      </a>
+    }
   </div>
 
   <!-- Footer / Theme Switcher -->

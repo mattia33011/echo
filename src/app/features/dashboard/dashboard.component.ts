@@ -45,6 +45,8 @@ export class DashboardComponent implements OnInit {
   dialogService = inject(DialogService);
   router = inject(Router);
 
+  vantaEffect = signal<any>(null);
+
   searchQuery = signal('');
   loading = signal(true);
 
@@ -58,28 +60,50 @@ export class DashboardComponent implements OnInit {
       this.setVantaTheme(this.themeService.isDarkMode());
     });
   }
-
+  private useVantaTheme(options: any, kind: 'WAVES' | 'DOTS') {
+    this.vantaEffect.set(VANTA[kind](options));
+  }
   private setVantaTheme(isDarkMode: boolean) {
-    const vantaTheme = isDarkMode ? { //Dark Theme
-      color: "#0b1919" ,
-    } : { //Light Theme
-          color: "#5a8a8a"//"#9b9b9b",
-        };
-    VANTA.WAVES({
-      el: '#echo-background',
-      mouseControls: false,
-      touchControls: false,
-      gyroControls: false,
-      minHeight: 100.0,
-      minWidth: 100.0,
-      scale: 1.0,
-      scaleMobile: 1.0,
-      shininess: 0.0,
-      waveHeight: 2.5,
-      waveSpeed: 1.5,
-      zoom: 1.14,
-      ...vantaTheme,
-    });
+    if (isDarkMode)
+      //Dark Theme
+      this.useVantaTheme(
+        {
+          el: '#echo-background',
+          mouseControls: false,
+          touchControls: false,
+          gyroControls: false,
+          minHeight: 100.0,
+          minWidth: 100.0,
+          scale: 1.0,
+          scaleMobile: 1.0,
+          shininess: 0.0,
+          zoom: 1.14,
+          color: '#0b1919',
+          waveHeight: 2.5,
+          waveSpeed: 1.5,
+        },
+        'WAVES',
+      );
+    else
+      //Light Theme
+      this.useVantaTheme(
+        {
+          el: '#echo-background',
+          mouseControls: false,
+          touchControls: false,
+          gyroControls: false,
+          minHeight: 200.0,
+          minWidth: 200.0,
+          scale: 1.0,
+          scaleMobile: 1.0,
+          color: '#5bb6ab', //'#51cdbe',
+          backgroundColor: '#fffdf8',
+          size: 4.8,
+          spacing: 82.0,
+          showLines: false,
+        },
+        'DOTS',
+      );
   }
 
   ngOnInit() {
@@ -101,5 +125,8 @@ export class DashboardComponent implements OnInit {
         this.router.navigate(['/editor', newTemplate.id]);
       }
     });
+  }
+  ngOnDestroy() {
+    this.vantaEffect()?.destroy();
   }
 }

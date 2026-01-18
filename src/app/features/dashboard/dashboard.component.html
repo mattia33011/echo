@@ -20,7 +20,7 @@
 
       <div class="flex items-center gap-3 w-full md:w-auto">
         <p-iconField iconPosition="left" class="w-full md:w-64">
-          <p-inputIcon styleClass="pi pi-search" />
+          <p-inputIcon class="pi pi-search" />
           <input
             type="text"
             pInputText
@@ -39,101 +39,103 @@
     </div>
 
     <!-- Loading State -->
-    <div *ngIf="loading()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <div *ngFor="let i of [1, 2, 3, 4, 5, 6]" class="h-64 rounded-xl overflow-hidden">
-        <p-skeleton height="100%" styleClass="w-full rounded-xl"></p-skeleton>
+    @if (loading()) {
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @for (i of [1, 2, 3, 4, 5, 6]; track $index) {
+          <div class="h-64 rounded-xl overflow-hidden">
+            <p-skeleton height="100%" class="w-full rounded-xl"></p-skeleton>
+          </div>
+        }
       </div>
-    </div>
+    }
 
     <!-- Template Grid -->
-    <div *ngIf="!loading()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <div
-        *ngFor="let tmpl of filteredTemplates(); let i = index"
-        class="animate-fade-in-up"
-        [style.animation-delay]="i * 50 + 'ms'"
-      >
-        <div
-          class="glass-panel rounded-xl p-6 h-full transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl group cursor-pointer relative overflow-hidden"
-          [routerLink]="['/editor', tmpl.id]"
-        >
-          <!-- Decorative gradient blob -->
-          <div
-            class="absolute -top-10 -right-10 w-32 h-32 bg-teal-500/10 rounded-full blur-3xl group-hover:bg-teal-500/20 transition-all duration-500"
-          ></div>
-
-          <div class="relative z-10 flex flex-col h-full">
-            <div class="flex justify-between items-start mb-4">
-              <div
-                class="p-3 rounded-lg bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400"
-              >
-                <i class="pi" [ngClass]="tmpl.type === 'HTML' ? 'pi-code' : 'pi-file'"></i>
-              </div>
-              <span
-                class="px-2 py-1 text-xs font-medium rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400"
-              >
-                v{{ tmpl.version }}
-              </span>
-            </div>
-
-            <h3
-              class="text-xl font-semibold text-slate-800 dark:text-zinc-100 mb-2 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
-            >
-              {{ tmpl.name }}
-            </h3>
-
-            <p class="text-sm text-slate-500 dark:text-zinc-400 mb-6 flex-1 line-clamp-2">
-              {{ tmpl.type }} Template • Last updated {{ tmpl.updatedAt | date: 'mediumDate' }}
-            </p>
-
+    @if (!loading()) {
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @for (tmpl of filteredTemplates(); track tmpl.id; let i = $index) {
+          <div class="animate-fade-in-up" [style.animation-delay]="i * 50 + 'ms'">
             <div
-              class="flex gap-3 mt-auto opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-y-2 group-hover:translate-y-0"
+              class="glass-panel rounded-xl p-6 h-full transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl group cursor-pointer relative overflow-hidden"
+              [routerLink]="['/editor', tmpl.id]"
             >
-              <button
-                class="flex-1 py-2 px-4 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-teal-50 dark:hover:bg-teal-900/40 text-sm font-medium transition-colors"
-                (click)="$event.stopPropagation(); router.navigate(['/editor', tmpl.id])"
-              >
-                Edit
-              </button>
+              <!-- Decorative gradient blob -->
+              <div
+                class="absolute -top-10 -right-10 w-32 h-32 bg-teal-500/10 rounded-full blur-3xl group-hover:bg-teal-500/20 transition-all duration-500"
+              ></div>
+
+              <div class="relative z-10 flex flex-col h-full">
+                <div class="flex justify-between items-start mb-4">
+                  <div
+                    class="p-3 rounded-lg bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400"
+                  >
+                    <i class="pi" [ngClass]="tmpl.type === 'HTML' ? 'pi-code' : 'pi-file'"></i>
+                  </div>
+                  <span
+                    class="px-2 py-1 text-xs font-medium rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400"
+                  >
+                    v{{ tmpl.version }}
+                  </span>
+                </div>
+
+                <h3
+                  class="text-xl font-semibold text-slate-800 dark:text-zinc-100 mb-2 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
+                >
+                  {{ tmpl.name }}
+                </h3>
+
+                <p class="text-sm text-slate-500 dark:text-zinc-400 mb-6 flex-1 line-clamp-2">
+                  {{ tmpl.type }} Template • Last updated {{ tmpl.updatedAt | date: 'mediumDate' }}
+                </p>
+
+                <div
+                  class="flex gap-3 mt-auto opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-y-2 group-hover:translate-y-0"
+                >
+                  <button
+                    class="flex-1 py-2 px-4 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-teal-50 dark:hover:bg-teal-900/40 text-sm font-medium transition-colors"
+                    (click)="$event.stopPropagation(); router.navigate(['/editor', tmpl.id])"
+                  >
+                    Edit
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+        }
       </div>
-    </div>
+    }
 
     <!-- Empty State -->
-    <div
-      *ngIf="!loading() && filteredTemplates().length === 0"
-      class="text-center py-20 glass-panel rounded-2xl animate-fade-in"
-    >
-      <div
-        class="w-24 h-24 bg-slate-50 dark:bg-zinc-900 rounded-full flex items-center justify-center mx-auto mb-6"
-      >
-        <i
-          class="pi pi-search text-4xl text-slate-300 dark:text-zinc-700"
-          *ngIf="searchQuery()"
-        ></i>
-        <i
-          class="pi pi-inbox text-4xl text-slate-300 dark:text-zinc-700"
-          *ngIf="!searchQuery()"
-        ></i>
+    @if (!loading() && filteredTemplates().length === 0) {
+      <div class="text-center py-20 glass-panel rounded-2xl animate-fade-in">
+        <div
+          class="w-24 h-24 bg-slate-50 dark:bg-zinc-900 rounded-full flex items-center justify-center mx-auto mb-6"
+        >
+          @if (searchQuery()) {
+            <i class="pi pi-search text-4xl text-slate-300 dark:text-zinc-700"></i>
+          }
+          @if (!searchQuery()) {
+            <i class="pi pi-inbox text-4xl text-slate-300 dark:text-zinc-700"></i>
+          }
+        </div>
+        <h3 class="text-xl font-semibold text-slate-900 dark:text-zinc-100 mb-2">
+          {{ searchQuery() ? 'No templates found' : 'No templates yet' }}
+        </h3>
+        <p class="text-slate-500 dark:text-zinc-400 mb-8 max-w-md mx-auto">
+          {{
+            searchQuery()
+              ? 'Try adjusting your search query.'
+              : "Create your first template to get started with Echo's powerful editor."
+          }}
+        </p>
+        @if (!searchQuery()) {
+          <p-button
+            label="Create Template"
+            icon="pi pi-plus"
+            (onClick)="create()"
+            [rounded]="true"
+          ></p-button>
+        }
       </div>
-      <h3 class="text-xl font-semibold text-slate-900 dark:text-zinc-100 mb-2">
-        {{ searchQuery() ? 'No templates found' : 'No templates yet' }}
-      </h3>
-      <p class="text-slate-500 dark:text-zinc-400 mb-8 max-w-md mx-auto">
-        {{
-          searchQuery()
-            ? 'Try adjusting your search query.'
-            : "Create your first template to get started with Echo's powerful editor."
-        }}
-      </p>
-      <p-button
-        label="Create Template"
-        icon="pi pi-plus"
-        (onClick)="create()"
-        [rounded]="true"
-        *ngIf="!searchQuery()"
-      ></p-button>
-    </div>
+    }
   </div>
 </div>

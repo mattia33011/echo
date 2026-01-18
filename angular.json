@@ -32,7 +32,8 @@
             "styles": ["src/styles.css"],
             "scripts": [
               "public/vanta-scripts/three.min.js",
-              "public/vanta-scripts/vanta.waves.min.js"
+              "public/vanta-scripts/vanta.waves.min.js",
+              "public/vanta-scripts/vanta.dots.min.js"
             ]
           },
           "configurations": {
@@ -40,8 +41,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "2MB",
+                  "maximumError": "3MB"
                 },
                 {
                   "type": "anyComponentStyle",

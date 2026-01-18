@@ -32,36 +32,42 @@
       styleClass="w-full"
     >
       <ng-template pTemplate="content" let-files>
-        <div *ngIf="files.length > 0" class="flex flex-col gap-2">
-          <div
-            *ngFor="let file of files"
-            class="flex items-center justify-between p-3 bg-teal-50 dark:bg-teal-900/20 rounded-lg border border-teal-100 dark:border-teal-800"
-          >
-            <div class="flex items-center gap-3">
+        @if (files.length > 0) {
+          <div class="flex flex-col gap-2">
+            @for (file of files; track file.name) {
               <div
-                class="w-8 h-8 rounded-full bg-teal-100 dark:bg-teal-800 text-teal-600 dark:text-teal-300 flex items-center justify-center"
+                class="flex items-center justify-between p-3 bg-teal-50 dark:bg-teal-900/20 rounded-lg border border-teal-100 dark:border-teal-800"
               >
-                <i class="pi pi-file-o"></i>
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-8 h-8 rounded-full bg-teal-100 dark:bg-teal-800 text-teal-600 dark:text-teal-300 flex items-center justify-center"
+                  >
+                    <i class="pi pi-file-o"></i>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="font-medium text-slate-700 dark:text-zinc-200 text-sm">{{
+                      file.name
+                    }}</span>
+                    <span class="text-xs text-slate-500 dark:text-zinc-400"
+                      >{{ file.size }} bytes</span
+                    >
+                  </div>
+                </div>
+                <i class="pi pi-check-circle text-teal-500 text-xl"></i>
               </div>
-              <div class="flex flex-col">
-                <span class="font-medium text-slate-700 dark:text-zinc-200 text-sm">{{
-                  file.name
-                }}</span>
-                <span class="text-xs text-slate-500 dark:text-zinc-400">{{ file.size }} bytes</span>
-              </div>
-            </div>
-            <i class="pi pi-check-circle text-teal-500 text-xl"></i>
+            }
           </div>
-        </div>
+        }
 
-        <div
-          class="p-8 border-2 border-dashed border-slate-200 dark:border-zinc-700 rounded-xl flex flex-col items-center justify-center gap-2 text-slate-400 dark:text-zinc-500 hover:bg-slate-50 dark:hover:bg-zinc-800/50 transition-colors"
-          *ngIf="files.length === 0"
-        >
-          <i class="pi pi-cloud-upload text-3xl mb-2"></i>
-          <p class="text-sm font-medium">Drag and drop file here</p>
-          <p class="text-xs opacity-75">or click Browse to select</p>
-        </div>
+        @if (files.length === 0) {
+          <div
+            class="p-8 border-2 border-dashed border-slate-200 dark:border-zinc-700 rounded-xl flex flex-col items-center justify-center gap-2 text-slate-400 dark:text-zinc-500 hover:bg-slate-50 dark:hover:bg-zinc-800/50 transition-colors"
+          >
+            <i class="pi pi-cloud-upload text-3xl mb-2"></i>
+            <p class="text-sm font-medium">Drag and drop file here</p>
+            <p class="text-xs opacity-75">or click Browse to select</p>
+          </div>
+        }
       </ng-template>
     </p-fileUpload>
   </div>

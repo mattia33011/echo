@@ -36,10 +36,11 @@
           </div>
           <span class="font-semibold text-slate-700 dark:text-zinc-200">HTML</span>
           <span class="text-xs text-slate-500 dark:text-zinc-400">Rich content for emails</span>
-          <div
-            *ngIf="selectedType === 'HTML'"
-            class="absolute inset-0 border-2 border-teal-500 rounded-xl pointer-events-none"
-          ></div>
+          @if (selectedType === 'HTML') {
+            <div
+              class="absolute inset-0 border-2 border-teal-500 rounded-xl pointer-events-none"
+            ></div>
+          }
         </div>
       </div>
 
@@ -62,10 +63,11 @@
           </div>
           <span class="font-semibold text-slate-700 dark:text-zinc-200">Plain Text</span>
           <span class="text-xs text-slate-500 dark:text-zinc-400">Simple text for SMS</span>
-          <div
-            *ngIf="selectedType === 'TEXT'"
-            class="absolute inset-0 border-2 border-teal-500 rounded-xl pointer-events-none"
-          ></div>
+          @if (selectedType === 'TEXT') {
+            <div
+              class="absolute inset-0 border-2 border-teal-500 rounded-xl pointer-events-none"
+            ></div>
+          }
         </div>
       </div>
     </div>
