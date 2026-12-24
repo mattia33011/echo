@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echo missing screens prototype</title>
+<meta name="claude:search" content="Interactive prototype of a message template editor called Echo. Compares three designs for the template list, dialogs, draft states and empty, loading and error states. Dark green header with a moon and a bat.">
+<!-- PROTOTYPE, throwaway. Question: what do the screens missing from the canvas look like?
+     Three variants (A Table, B Messages, C Drafts first), switched from the bottom bar. Data lives in memory. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light;--night:#0E2F2E;--deep:#0A2322;--moon:#F3F1DF;--teal:#1D5250;--ink:#10201F;--mut:#4C5F5C;--line:#D6E0DD;--soft:#E3EEEB;--warn:#7A5200;--warnbg:#FBF3D0;--bad:#A93520;--badbg:#FBE7E1;--ui:'Instrument Sans',system-ui,sans-serif;--head:Gabarito,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#C9D6D3;color:var(--ink);font:400 16px/1.5 var(--ui);overflow:hidden}
+#stage{flex:1;min-height:0;display:flex;justify-content:center}
+#frame{position:relative;width:100%;height:100%;container-type:inline-size;background:#fff;overflow:hidden}
+#stage.phone{padding:16px}#stage.phone #frame{width:390px;border-radius:28px;box-shadow:0 18px 50px rgba(10,35,34,.35)}
+#scroll{height:100%;overflow:auto;display:flex;flex-direction:column}
+h1,h2,h3,p,ul,ol,fieldset{margin:0;padding:0}ul,ol{list-style:none}fieldset{border:0}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid #2E6C6A;outline-offset:2px}.dark :focus-visible{outline-color:#E0A92E}
+h1{font:700 clamp(36px,6cqw,54px)/1.05 var(--head);text-wrap:balance}h2{font:600 28px/1.15 var(--head)}
+.wrap{width:100%;max-width:1360px;margin:0 auto;padding-inline:clamp(16px,4cqw,48px)}
+.dark{background:var(--night);color:#fff}.dark p{color:#DCE9E6}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:24px;border:1.5px solid #6F9691;background:transparent;font-weight:600;white-space:nowrap}
+.b.pri{background:var(--night);border-color:var(--night);color:#fff}.dark .b{border-color:#8FB5B0}.dark .b.pri{background:var(--moon);border-color:var(--moon);color:var(--night)}
+.b.bad{background:var(--bad);border-color:var(--bad);color:#fff}.b.sm{min-height:44px;padding:0 18px;font-size:15px}.b:disabled{opacity:.5;cursor:not-allowed}
+.b:not(:disabled):hover{box-shadow:inset 0 0 0 99px rgba(120,160,155,.18)}
+.lnk{border:0;background:none;padding:0;min-height:44px;font-weight:600;color:var(--teal);text-decoration:underline;text-align:left}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.grow{flex:1 1 0}
+.brand{display:flex;align-items:center;gap:10px;min-height:44px;border:0;background:none;color:#fff;font:700 23px/1 var(--head);padding:0}.brand img{width:36px}
+.pill{display:inline-block;padding:2px 10px;border-radius:12px;background:var(--warnbg);color:#6B4700;font-size:14px;font-weight:600;white-space:nowrap}
+.mono{font-family:var(--mono);font-size:15px}.mut{color:var(--mut)}
+.in{width:100%;min-height:48px;padding:0 16px;border:1.5px solid #6F9691;border-radius:12px;background:#fff;color:var(--ink)}
+.in[aria-invalid=true]{border-color:var(--bad)}
+.err{color:var(--bad);font-weight:500}
+.moon{position:relative;flex:0 0 auto}.moon svg{display:block;width:100%}.moon img{position:absolute;left:50%;top:50%;width:76%;transform:translate(-50%,-50%) rotate(-6deg)}
+.tag{padding:8px 14px;border-radius:18px;background:var(--soft);font:400 15px/1.4 var(--mono);overflow-wrap:anywhere}
+.sk{background:var(--soft);border-radius:8px;animation:p 1.4s ease-in-out infinite alternate}@keyframes p{to{opacity:.45}}
+@keyframes ping{from{transform:scale(.6);opacity:0}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+#scroll>header,#scroll>.strip{flex:none}#scroll>.ed{flex:1 0 auto}
+/* A: table */
+.hA{overflow:hidden}.hA .wrap{display:flex;gap:40px;height:300px;align-items:center}
+.hA .moon{width:min(380px,34cqw);align-self:flex-start;margin-top:36px}
+.tb{width:100%;border-collapse:separate;border-spacing:0}.tb th,.tb td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}.tb thead th{font-weight:500;color:var(--mut)}
+.tb .sub{display:none}
+/* B: messages */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:32px 28px}
+.card{display:flex;flex-direction:column;gap:10px}.card>button{border:0;padding:0;background:none;text-align:left}
+.th{display:block;height:230px;border-radius:18px;overflow:hidden;background:#E9F0EE;padding:18px 18px 0;pointer-events:none}
+.th>div{background:#fff;border-radius:10px 10px 0 0;height:100%;padding:18px;overflow:hidden;zoom:.8;box-shadow:0 8px 24px rgba(10,35,34,.14)}
+.hB .wrap>div:empty{display:none}.hB .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px;padding-block:28px 36px}
+/* C: drafts first */
+.hC .wrap{display:flex;gap:48px;padding-block:32px 44px;align-items:center}.hC .moon{width:min(250px,24cqw)}
+.dr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:14px 0;border-bottom:1px solid #2E5654}.dr:last-child{border:0}
+.start{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:24px;border-radius:20px;background:var(--soft)}
+.idx{columns:2;column-gap:64px}.idx li{break-inside:avoid;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);min-height:56px}
+.seg{display:inline-flex;border:1.5px solid #6F9691;border-radius:24px;background:#fff;overflow:hidden}.seg label{display:flex;align-items:center;min-height:45px;padding:0 18px;font-weight:500;cursor:pointer}.seg input{position:absolute;opacity:0}.seg label:has(:checked){background:var(--night);color:#fff}.seg label:has(:focus-visible){outline:3px solid #2E6C6A;outline-offset:-4px}
+.trail{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:15px}.trail span{padding:5px 14px;border-radius:16px;border:1.5px solid #5A807C;color:#BFD3CF}.trail .on{background:var(--moon);color:var(--night);border-color:var(--moon);font-weight:600}.trail .fail{background:#FF9A7A;border-color:#FF9A7A;color:#3A0F05;font-weight:600}.trail i{width:18px;height:1.5px;background:#5A807C}
+
+/* editor */
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px clamp(16px,2cqw,24px)}.bar h1{font-size:22px;line-height:1.2}
+.strip{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding:8px clamp(16px,2cqw,24px);background:var(--soft)}.strip.w{background:var(--warnbg)}.strip.f{background:var(--badbg)}
+#scroll.edit{overflow:hidden}#scroll>#eh,#scroll>.tabs{flex:none}#scroll>.ed{flex:1 1 0;min-height:0}
+.ed{display:grid;grid-template:minmax(0,1fr)/minmax(0,1.25fr) 300px minmax(0,1.1fr)}.ed>*{min-height:0}
+.src{display:flex;flex-direction:column;background:var(--deep);color:#E4EFEC;min-height:0}
+.tools{flex:none;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 20px}.src .tools{background:#143C3A}.pv .tools{align-self:stretch;background:#fff;border-bottom:1px solid #C9D6D3}[aria-pressed=true].b{background:var(--night);color:#fff}
+kbd{font:500 14px var(--mono);padding:2px 8px;border-radius:6px;background:var(--deep);color:#F2E3A0}
+#mon{flex:1;min-height:0;position:relative}#mon textarea{width:100%;height:100%;border:0;resize:none;background:transparent;padding:20px;font:400 14px/1.75 var(--mono)}
+.vars{padding:18px 20px 24px;background:var(--moon);color:var(--ink);overflow:auto}.vh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:14px}.vh h2{font-size:22px}.vh span{color:var(--warn);font-weight:600;font-size:15px}
+.vars ul{display:grid;gap:14px 16px}.vars li{border-radius:12px}.vars li.on .in{border-color:var(--night);box-shadow:0 0 0 3px #2E6C6A66}.vl{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.vars .in{background:#fff}.uses,.lgn{font-size:14px;color:var(--mut)}.lgn{margin-top:16px}
+.vn{min-height:28px;padding:0;border:0;background:none;color:var(--ink);font:500 15px var(--mono);overflow-wrap:anywhere;text-align:left}.vn:hover{text-decoration:underline}
+.lt{display:none}.lt button{flex:1;min-height:48px;border:0;background:#143C3A;color:#DCE9E6;font-weight:600}.lt{border-top:1px solid #2E5654}.lt button{min-height:52px;border-top:3px solid transparent}.lt [aria-pressed=true]{background:var(--moon);color:var(--night);border-top-color:#2E6C6A}
+[data-ly="2"].ed{grid-template:auto minmax(0,1fr)/minmax(0,1.15fr) minmax(0,1fr)}[data-ly="2"]>.vars{grid-column:1/-1;grid-row:1;max-height:300px;padding-block:14px 18px}[data-ly="2"] .vars ul{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}[data-ly="2"] .lgn{margin-top:10px}[data-ly="2"]>.src{grid-column:1;grid-row:2}[data-ly="2"]>.pv{grid-column:2;grid-row:2}
+[data-ly="3"].ed{grid-template:minmax(0,1fr) auto/minmax(0,1.25fr) minmax(0,1fr)}[data-ly="3"]>.lt{display:flex;grid-column:1;grid-row:2}[data-ly="3"]>.src,[data-ly="3"]>.vars{grid-column:1;grid-row:1}[data-ly="3"]>.pv{grid-column:2;grid-row:1/3}[data-ly="3"]:not([data-tab=data])>.vars,[data-ly="3"][data-tab=data]>.src{display:none}[data-ly="3"] .vars{padding:28px}[data-ly="3"] .vars ul{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px 20px}
+.x{color:#8FA5A1!important}.x-name.x-value{color:#F2E3A0!important}.x-name.x-logic{color:#CDB8F5!important}.x-name.x-link{color:#B9CFFF!important}.x-name.x-none{text-decoration:underline dotted #F2E3A099;text-underline-offset:5px}
+.hit{outline:2px solid #fff;border-radius:5px}.hitline{background:#1D5250}
+.pv{background:#E9F0EE;display:flex;flex-direction:column;align-items:center;gap:24px;overflow:auto;padding-bottom:28px}.pv .msg{width:calc(100% - 40px);flex:none}
+.tabs{display:none}
+#ep [data-o]{cursor:pointer}#ep .sel{outline:3px solid #1B7A75;outline-offset:3px;border-radius:4px}#ep .val,#ep .chip{cursor:pointer}#ep [data-lg]:hover{outline:1.5px dashed #8FA5A1;outline-offset:3px;border-radius:4px}#ep .sel{outline-width:2px}
+.msg table,.th table{width:100%;border-spacing:0 10px;font-family:Arial,sans-serif}.msg td,.th td{padding:0}
+.msg{width:100%;max-width:640px;background:#fff;border-radius:16px;padding:32px 28px;box-shadow:0 18px 50px rgba(10,35,34,.18);overflow-wrap:anywhere}
+.msg h1,.th h1{font:600 28px/1.15 Arial,sans-serif;margin:0 0 12px}.msg p,.th p{font-family:Arial,sans-serif;margin:0 0 14px;color:var(--ink)}.msg .btn,.th .btn{display:inline-block;padding:12px 24px;border-radius:22px;background:#2A3A8C;color:#fff;font:600 16px Arial,sans-serif}.msg pre,.th pre{margin:0;white-space:pre-wrap;font:400 16px/1.6 var(--ui)}
+.chip{padding:0 .35em;border-radius:.25em;background:#dcebea;color:#1c4f4d;font:500 .85em var(--mono)}
+.two{display:flex;flex-wrap:wrap;gap:48px 64px;align-items:flex-start;padding-block:48px 64px}
+
+/* dialogs: A modal, B sheet, C page */
+#layer{position:absolute;inset:0;display:flex;z-index:5}#layer:empty{display:none}
+.back{position:absolute;inset:0;background:rgba(10,35,34,.6);border:0}
+.dlg{position:relative;background:#fff;display:flex;flex-direction:column;gap:22px;overflow:auto;padding:32px}
+.cA{align-items:center;justify-content:center;padding:16px}.cA .dlg{width:min(520px,100%);max-height:100%;border-radius:24px}
+.cB{justify-content:flex-end}.cB .dlg{width:min(480px,100%);height:100%}.cB .acts{margin-top:auto}
+.cC.small{align-items:flex-end;justify-content:center;padding:16px}.cC.small .dlg{width:min(760px,100%);border-radius:24px}
+.cC.full .dlg{width:100%;height:100%;padding:0;gap:0}.cC.full .body{display:flex;flex-direction:column;gap:22px;max-width:760px;margin:0 auto;padding:40px clamp(16px,4cqw,48px)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
+.ch{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border:1.5px solid #B9CBC7;border-radius:14px;cursor:pointer;margin-bottom:8px}.ch:has(:checked){border-color:var(--night);background:var(--soft)}.ch input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--night);flex:none}.ch b{display:block;font-weight:600}
+legend{font-weight:600;padding:0;margin-bottom:8px}
+.drop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:32px 16px;border:2px dashed #6F9691;border-radius:18px;text-align:center;cursor:pointer}.drop:hover,.drop.over{background:var(--soft)}.drop input{position:absolute;opacity:0;width:1px}
+.note{padding:14px 16px;border-radius:14px;background:var(--warnbg);color:#4F3500}
+.proto{border:1.5px dashed #9A5BD0;border-radius:10px;padding:4px 10px;font-size:13px;color:#5B2A85;background:#F6EEFC;min-height:36px}
+.toast{position:absolute;right:16px;bottom:16px;left:16px;margin-left:auto;width:fit-content;max-width:440px;z-index:6;padding:14px 20px;border-radius:16px;background:var(--night);color:#fff;box-shadow:0 12px 40px rgba(10,35,34,.35)}.toast.f{background:var(--bad)}
+.big{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding-block:24px 48px;max-width:560px}
+.rings{width:120px;height:120px;border-radius:50%;background:var(--moon);box-shadow:0 0 0 18px #F3F1DF55,0 0 0 38px #F3F1DF33;animation:ping 1.2s ease-out infinite alternate;margin:40px}
+
+/* switcher */
+#sw{flex:none;display:flex;gap:8px 14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 12px;background:#2B1240;color:#fff;font-size:14px}
+#sw button,#sw select{min-height:40px;border-radius:20px;border:1.5px solid #8B63AD;background:#432060;color:#fff;padding:0 14px;font:500 14px var(--ui)}#sw strong{min-width:150px;text-align:center}#sw [aria-pressed=true]{background:#fff;color:#2B1240}
+
+@container(max-width:760px){
+ .hA .wrap{height:auto;padding-block:20px 32px}.hA .moon,.hC .moon{display:none}
+ .tb thead,.tb .c{display:none}.tb .sub{display:block;font-weight:400}.idx{columns:1}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.th{height:150px;padding:12px 12px 0}.th>div{zoom:.5}
+ .tabs{display:flex;order:2;border-radius:0;border-width:1.5px 0 0}.tabs label{min-height:52px}.tabs label{flex:1;justify-content:center}
+ .ed{display:flex;flex-direction:column}.ed>*{display:none!important}.ed[data-tab=code]>.src,.ed[data-tab=pv]>.pv{display:flex!important;flex:1;min-height:0}.ed[data-tab=data]>.vars{display:block!important;flex:1;max-height:none}
+ .bar{gap:8px}.bar .b{padding:0 13px;font-size:14px}.src .tools span{display:none}
+ .cB{align-items:flex-end}.cB .dlg{height:auto;max-height:92%;width:100%;border-radius:24px 24px 0 0}
+ .dlg{padding:24px 20px}.acts .b{flex:1 1 auto}.start>*{flex:1 1 100%}
+}
+@media(max-width:600px){#sw strong{min-width:0}#sw .opt{display:none}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame"><div id="scroll"></div><div id="layer"></div><div id="toasts" role="status"></div></div></div>
+<div id="sw" role="toolbar" aria-label="Prototype switcher"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const T=(id,name,type,version,edited,content,draft)=>({id,name,type,version,edited,content,draft});
+const ORDER=x=>`<table class="mail" width="100%">
+  <tr><td>
+    <h1>It’s on its way, [[\${customer.firstName}]]</h1>
+    <p>We handed order <b th:text="\${order.number}">LM-0000</b> to
+    [[\${order.carrier}]] this morning.${x}</p>
+  </td></tr>
+  <tr th:each="item : \${order.items}">
+    <td><b th:text="\${item.name}">Desk lamp</b>, [[\${item.quantity}]] piece</td>
+  </tr>
+  <tr th:if="\${order.giftNote}">
+    <td><p>Your gift note: “[[\${order.giftNote}]]”</p></td>
+  </tr>
+  <tr><td>
+    <a class="btn" th:href="@{\${order.trackingUrl}}">Track the parcel</a>
+  </td></tr>
+</table>`;
+const SEED=()=>[
+ T(1,'Order Shipped','HTML','2.3.0','Today, 09:12',ORDER(''),ORDER(' It should\n    reach you on [[${order.eta}]].')),
+ T(2,'Invoice Ready','HTML','1.4.2','Yesterday','<h1>Your invoice is ready</h1>\n<p>Invoice [[${invoice.number}]] for [[${invoice.total}]] is due on [[${invoice.dueDate}]].</p>\n<span class="btn">Open the invoice</span>'),
+ T(3,'Login Code','TEXT','1.0.4','Yesterday','[(${code})] is your Lume code.\nIt works for 10 minutes. Do not share it.','[(${code})] is your Lume code.\nIt works for 5 minutes. Do not share it.'),
+ T(4,'Newsletter','HTML','3.0.1','8 Jan','<h1>Light for longer evenings</h1>\n<p>Hello [[${user.firstname}]], here is what is new in the shop this month.</p>\n<span class="btn">See the collection</span>'),
+ T(5,'Password Reset','HTML','1.1.0','6 Jan','<h1>Choose a new password</h1>\n<p>The link works for one hour. If you did not ask for it, ignore this message.</p>\n<span class="btn">Reset password</span>'),
+ T(6,'Welcome Email','HTML','1.0.0','2 Jan','<h1>Welcome, [[${user.firstname}]]</h1>\n<p>Your account is ready. Tell us which rooms you want to light first.</p>\n<span class="btn">Get started</span>')];
+const NAMES={a:'Table',b:'Messages',c:'Drafts first'}, V=['a','b','c'];
+const STATES={ok:'Normal',empty:'No templates',loading:'Loading',error:'Cannot read',nosave:'Saving fails'};
+let S={v:'a',view:'list',st:'ok',phone:false,q:'',list:SEED(),cur:1,text:null,d:null,failed:false,tab:'code',ly:'3',narrow:false,data:{'customer.firstName':'Giulia','order.number':'LM-20418'},toast:null,wide:true};
+const cur=()=>S.list.find(t=>t.id===S.cur)||S.list[0], saved=t=>t.draft??t.content, dirty=()=>S.text!==null&&S.text!==saved(cur());
+const EXPR=/\[\(\$\{[^}]*\}\)\]|\[\[\$\{[^}]*\}\]\]|@\{\$\{[^}]*\}\}|\$\{[^}]*\}|@\{[^}]*\}/g, KEY=new Set('true false null and or not eq ne neq lt gt le ge div mod instanceof new T it'.split(' '));
+const locals=s=>new Set([...s.matchAll(/th:each\s*=\s*["']\s*([\w\s,]+?)\s*:/g)].flatMap(m=>m[1].split(',').flatMap(n=>[n.trim(),n.trim()+'Stat'])));
+const paths=code=>[...code.replace(/'[^']*'|"[^"]*"/g,' ').matchAll(/(?<![\w.#'])[a-z_]\w*(?:\??\.\w+(?!\w*\())*(?!\w*\()/gi)].map(m=>m[0].replaceAll('?','')).filter(x=>!KEY.has(x));
+/** Every expression: kind is value (one field), logic (condition, loop, calculation, loop field) or link. */
+const exprs=s=>{const loc=locals(s);return [...s.matchAll(EXPR)].map(m=>{const src=m[0],start=m.index,inner=src.match(/\$\{([^}]*)\}/)?.[1]??'',ps=paths(inner),before=s.slice(0,start),simple=/^\s*[a-z_]\w*(\.\w+)*\s*$/i.test(inner)&&!loc.has(inner.trim().split('.')[0]);
+ return {src,start,end:start+src.length,vars:ps.filter(x=>!loc.has(x.split('.')[0])),name:inner.trim()||src.slice(2,-1),kind:/th:(if|unless|each|switch|case)\s*=\s*["'][^"'<>]*$/.test(before)?'logic':src.startsWith('@')?'link':simple?'value':'logic'}})};
+const inputs=s=>[...new Set(exprs(s).flatMap(e=>e.vars))].sort();
+const next=(v,k)=>{const[a,b,c]=v.split('.').map(Number);return k==='MAJOR'?`${a+1}.0.0`:k==='MINOR'?`${a}.${b+1}.0`:`${a}.${b}.${c+1}`};
+const chip=(n,fill)=>{const v=fill&&S.data[n];return v?`<span class="val" data-var="${n}" title="${n}">${esc(v)}</span>`:`<span class="chip" ${/^[\w.]+$/.test(n)?`data-var="${n}"`:''}>${esc(n)}</span>`};
+const show=(t,s,fill)=>{const loc=locals(s),one=n=>loc.has(n.split('.')[0])||!/^[\w.]+$/.test(n)?`<span class="chip logic">${esc(n)}</span>`:chip(n,fill);
+ const f=x=>x.replace(/\[\[\$\{([^}]*)\}\]\]|\[\(\$\{([^}]*)\}\)\]/g,(_,a,b)=>one((a??b).trim()));
+ if(t.type==='TEXT')return `<pre>${f(esc(s))}</pre>`;
+ // What someone types is shown without scripts, handlers or styles. data-o keeps the place in the source.
+ const d=new DOMParser().parseFromString(s.replace(/<([a-z][\w-]*)(?=[\s>\/])/gi,(m,_,o)=>`${m} data-o="${o}"`),'text/html');
+ d.querySelectorAll('script,style,iframe,object,embed,link,meta,base,form,svg').forEach(e=>e.remove());
+ d.querySelectorAll('*').forEach(e=>{const tx=e.getAttribute('th:text')?.match(/^\$\{([^}]*)\}$/)?.[1].trim(),lg=['if','unless','each'].find(k=>e.hasAttribute('th:'+k));
+  if(tx)e.innerHTML=one(tx);if(lg){e.dataset.lg=lg==='each'?'Repeats for each item, not run here':'Shown on a condition, not run here';}
+  [...e.attributes].forEach(a=>['class','data-o','data-lg','data-var','title'].includes(a.name)||e.removeAttribute(a.name))});
+ return f(d.body.innerHTML)};
+/** Start and end offset of the element that opens at each `<`. */
+const spans=s=>{const out=[],st=[];for(const m of s.matchAll(/<(\/?)([a-z][\w-]*)[^>]*?(\/?)>/gi)){const n=m[2].toLowerCase();if(!m[1]){const x={n,a:m.index,b:m.index+m[0].length};out.push(x);if(!m[3]&&!/^(br|img|hr|input|meta|link|col)$/.test(n))st.push(x)}else{const i=st.findLastIndex(x=>x.n===n);if(i>=0){st[i].b=m.index+m[0].length;st.length=i}}}return out};
+const moon=`<div class="moon" aria-hidden="true"><svg viewBox="0 0 380 380"><circle cx="190" cy="190" r="190" fill="#F3F1DF"/><g fill="#DEE0CD"><circle cx="92" cy="78" r="26"/><circle cx="286" cy="58" r="13"/><circle cx="70" cy="290" r="17"/><circle cx="258" cy="316" r="32"/><circle cx="326" cy="262" r="12"/></g></svg><img src="bat.png" alt=""></div>`;
+const brand=`<button class="brand" data-go="list"><img src="logo-white.png" alt="">Echo</button>`;
+const btn=(l,a,c='')=>`<button type="button" class="b ${c}" ${a}>${l}</button>`;
+const pill=t=>t.draft!=null?' <span class="pill">Draft</span>':'';
+const kind=t=>t.type==='HTML'?'HTML':'Plain text';
+const found=()=>S.list.filter(t=>t.name.toLowerCase().includes(S.q.trim().toLowerCase()));
+const count=()=>{const n=S.list.length,d=S.list.filter(t=>t.draft!=null).length;return `${n} template${n===1?'':'s'}${d?`, ${d} with a draft`:''}.`};
+const search=`<input id="q" class="in" type="search" placeholder="Search by name" aria-label="Search templates by name" value="">`;
+const none=()=>`<div class="big"><h2>Nothing called “${esc(S.q)}”</h2>${btn('Clear search','data-act="clear"')}</div>`;
+const errText='Your browser is blocking the storage Echo uses, or the saved data is damaged. Nothing was deleted.';
+
+/* ---------- lists ---------- */
+const list={
+ a(){const s=S.st, sub=s==='loading'||s==='error'||!S.list.length?'Everything stays in this browser.':count()+' Everything stays in this browser.';
+  const rows=found().map(t=>`<tr><th scope="row"><button class="lnk" data-open="${t.id}">${esc(t.name)}</button>${pill(t)}<span class="sub mut">${t.version}, ${t.edited}</span></th><td class="c">${kind(t)}</td><td class="c mono">${t.version}</td><td class="c">${t.edited}</td><td style="text-align:right">${btn('Edit',`data-edit="${t.id}" aria-label="Edit ${esc(t.name)}"`,'sm')}</td></tr>`).join('');
+  const body=s==='loading'?`<p role="status" class="mut">Loading templates…</p>${'<div class="sk" style="height:44px;margin-top:14px"></div>'.repeat(6)}`
+   :s==='error'?`<div class="big" role="alert"><h2>Echo cannot read your templates</h2><p>${errText}</p>${btn('Try again','data-act="retry"','pri')}</div>`
+   :!S.list.length?`<div class="big"><h2>Write your first template</h2><p>Start from an empty message, or import a JSON, HTML or text file.</p><div class="row">${btn('New template','data-dlg="create"','pri')}${btn('Import','data-dlg="import"')}</div></div>`
+   :`<div style="max-width:380px;margin-bottom:20px">${search}</div>${rows?`<table class="tb"><thead><tr><th>Template</th><th>Type</th><th>Version</th><th>Edited</th><th><span class="mut" style="display:block;text-align:right"></span></th></tr></thead><tbody>${rows}</tbody></table>`:none()}`;
+  return `<header class="dark hA"><div class="wrap"><div class="grow" style="display:flex;flex-direction:column;gap:18px;align-items:flex-start">${brand}<h1>Templates</h1><p style="font-size:18px">${sub}</p>${s==='error'||s==='loading'||!S.list.length?'':`<div class="row">${btn('New template','data-dlg="create"','pri')}${btn('Import','data-dlg="import"')}</div>`}</div>${moon}</div></header><main class="wrap" style="padding-block:40px 64px">${body}</main>`},
+ b(){const s=S.st;
+  const cards=found().map(t=>`<li class="card"><button data-open="${t.id}" aria-label="${esc(t.name)}"><span class="th"><div>${show(t,saved(t))}</div></span></button><div class="row" style="gap:4px 10px;flex-wrap:nowrap"><div class="grow"><strong style="font:600 19px/1.25 var(--head);display:block">${esc(t.name)}</strong><span class="mut">${t.version}, ${t.edited}</span>${pill(t)}</div><button class="lnk" data-edit="${t.id}" aria-label="Edit ${esc(t.name)}">Edit</button></div></li>`).join('');
+  const ghost='<li><div class="sk" style="height:230px;border-radius:18px"></div><div class="sk" style="height:22px;width:60%;margin-top:12px"></div></li>';
+  const body=s==='loading'?`<p role="status" class="mut" style="margin-bottom:20px">Loading templates…</p><ul class="grid">${ghost.repeat(4)}</ul>`
+   :s==='error'?`<div class="note" role="alert" style="background:var(--badbg);color:#5E1A0C;padding:24px"><h2>Echo cannot read your templates</h2><p style="margin:8px 0 16px">${errText}</p>${btn('Try again','data-act="retry"')}</div>`
+   :!S.list.length?`<ul class="grid"><li><button class="drop" data-dlg="create" style="width:100%;height:230px;justify-content:center;background:none"><h2>New template</h2><span>Start from an empty message</span></button></li><li><button class="drop" data-dlg="import" style="width:100%;height:230px;justify-content:center;background:none"><h2>Import a file</h2><span>JSON, HTML or plain text</span></button></li></ul>`
+   :cards?`<ul class="grid">${cards}</ul>`:none();
+  return `<header class="dark hB"><div class="wrap">${brand}<div style="flex:1 1 260px;max-width:560px">${S.list.length&&s==='ok'||s==='nosave'?search:''}</div><span class="grow"></span>${s==='error'||s==='loading'||!S.list.length?'':`<div class="row">${btn('Import','data-dlg="import"')}${btn('New template','data-dlg="create"','pri')}</div>`}</div></header><main class="wrap" style="padding-block:36px 64px"><div class="row" style="margin-bottom:24px;align-items:baseline"><h1 style="font-size:36px">Templates</h1><p class="mut">Everything stays in this browser.</p></div>${body}</main>`},
+ c(){const s=S.st,dr=S.list.filter(t=>t.draft!=null),bad=s==='error',load=s==='loading';
+  const n=['No','One','Two','Three','Four','Five'][dr.length]??dr.length;
+  const title=bad?'Echo cannot read your templates':load?'Loading your templates…':!S.list.length?'Write your first template':dr.length?`${n} draft${dr.length>1?'s':''} to finish`:'Every draft is finished';
+  const top=bad?`<p>${errText}</p><div>${btn('Try again','data-act="retry"','pri')}</div>`:load?'':!S.list.length?'<p style="font-size:18px">Give it a name below, or drop a file. Everything stays in this browser.</p>'
+   :dr.length?`<ul>${dr.map(t=>`<li class="dr"><div class="grow" style="flex-basis:200px"><strong style="font:600 22px/1.2 var(--head)">${esc(t.name)}</strong><p>Others still use ${t.version}. Edited ${t.edited.toLowerCase()}.</p></div>${btn('Continue',`data-edit="${t.id}" aria-label="Continue ${esc(t.name)}"`,'pri sm')}</li>`).join('')}</ul>`:'<p style="font-size:18px">Each template below has a saved version and nothing pending.</p>';
+  const f=S.d?.k==='inline'?S.d:{name:'',type:'HTML'};
+  const start=`<form class="start" data-form="inline"><label style="flex:1 1 240px"><b style="display:block;margin-bottom:6px;font-weight:600">New template</b><input id="iname" class="in" data-f="name" autocomplete="off" placeholder="Name, such as Monthly newsletter" value="${esc(f.name)}" aria-invalid="${!!f.err}"></label><div class="seg" role="radiogroup" aria-label="Type"><label><input type="radio" name="itype" data-f="type" value="HTML" ${f.type==='HTML'?'checked':''}>HTML</label><label><input type="radio" name="itype" data-f="type" value="TEXT" ${f.type==='TEXT'?'checked':''}>Plain text</label></div>${btn('Create','data-submit="inline"','pri')}${btn('Import a file','data-dlg="import"')}${f.err?`<p class="err" role="alert" style="flex:1 1 100%">${f.err}</p>`:''}</form>`;
+  const rows=found().map(t=>`<li><button class="lnk grow" data-open="${t.id}">${esc(t.name)}</button>${pill(t)}<span class="mono mut">${t.version}</span><button class="lnk" data-edit="${t.id}" aria-label="Edit ${esc(t.name)}">Edit</button></li>`).join('');
+  const body=bad?'':load?'<div class="sk" style="height:110px;border-radius:20px"></div>':start+(S.list.length?`<div class="row" style="margin:44px 0 12px"><h2 class="grow" style="flex-basis:180px">All templates</h2><div style="flex:1 1 220px;max-width:380px">${search}</div></div>${rows?`<ul class="idx">${rows}</ul>`:none()}`:'');
+  return `<header class="dark hC"><div class="wrap"><div class="grow" style="display:flex;flex-direction:column;gap:16px">${brand}<h1>${title}</h1>${top}</div>${load?'<div class="rings"></div>':moon}</div></header><main class="wrap" style="padding-block:40px 64px">${body}</main>`}
+};
+
+/* ---------- draft state, one way per variant ---------- */
+const status=t=>S.failed?'fail':dirty()?'dirty':t.draft!=null?'draft':'clean';
+const inline=t=>({fail:`${t.version}, not saved`,dirty:`${t.version}, unsaved changes`,draft:`${t.version}, draft saved`,clean:t.version})[status(t)];
+const strip=t=>{const s=status(t);return s==='clean'?'':s==='fail'?`<div class="strip f" role="alert"><span class="grow" style="flex-basis:260px"><b>Not saved.</b> This browser has no space left. Your text is still here.</span><button class="lnk" data-act="draft">Try again</button><button class="lnk" data-dlg="export">Export it</button></div>`
+ :s==='dirty'?`<div class="strip w" role="status"><span class="grow" style="flex-basis:260px"><b>Unsaved changes.</b> Save a draft to keep them.</span></div>`
+ :`<div class="strip" role="status"><span class="grow" style="flex-basis:260px"><b>Draft saved.</b> Others still use ${t.version} until you save a version.</span><button class="lnk" data-dlg="discard">Discard draft</button></div>`};
+const trail=t=>{const s=status(t);return `<div class="trail" role="status"><span class="${s==='clean'?'on':''}">Version ${t.version}</span><i></i><span class="${s==='draft'?'on':''}">${s==='draft'?'Draft saved':'Draft'}</span><i></i>${s==='fail'?'<span class="fail">Not saved, no space left</span>':`<span class="${s==='dirty'?'on':''}">Unsaved</span>`}</div>`};
+
+function edHead(){const t=cur(),s=S.text??saved(t),st=status(t),v=S.v;
+ const discard=st==='draft'&&v!=='b'?btn('Discard draft','data-dlg="discard"','sm'):'';
+ const head=`<header class="dark bar"><button class="brand" data-go="list" aria-label="Echo, all templates"><img src="logo-white.png" alt=""></button><h1>${esc(t.name)}</h1>${v==='a'?`<span role="status" style="color:${st==='fail'?'#FFB39B':st==='clean'?'#DCE9E6':'#FFD36B'}">${inline(t)}</span>`:v==='c'?trail(t):`<span style="color:#DCE9E6">${t.version}</span>`}<span class="grow"></span>${discard}${btn('Export','data-dlg="export"','sm')}${btn('Save draft',`data-act="draft" ${dirty()?'':'disabled'}`,'sm')}${btn('Save version',`data-dlg="version" ${s===t.content?'disabled':''}`,'sm pri')}</header>`;
+ return head+(v==='b'?strip(t):'')}
+const TABS=[['code','Code'],['data','Data'],['pv','Preview']];
+const editor=()=>`<div id="eh"></div><div class="tabs seg" id="tabs" role="group" aria-label="Editor view"></div><div class="ed" id="ed"><div class="lt dark" id="lt"></div><section class="src dark" aria-label="Source"><div class="tools"><button type="button" class="b sm" data-act="insert">Insert variable</button><span class="grow" style="color:#BFD3CF;font-size:15px;flex-basis:180px">or type <kbd>$</kbd> in the code</span><button type="button" class="b sm" data-act="find">Find</button></div><div id="mon"></div></section><section class="vars" id="ev" aria-label="Sample data"></section><section class="pv" aria-label="Preview"><div class="tools"><span class="grow mut" style="font-size:15px;flex-basis:200px">Approximate preview. Click any part to find its code.</span><button type="button" class="b sm" data-act="narrow" id="narrow">Phone width</button></div><article class="msg" id="ep"></article><p class="mut" id="en" style="font-size:15px;margin-top:-8px;padding:0 20px"></p></section></div>`;
+function vars(t,s){const need=inputs(s),es=exprs(s),uses=n=>es.filter(e=>e.vars.includes(n)),lgc=n=>uses(n).every(e=>e.kind==='logic');
+ if(!need.length)return `<h2>Sample data</h2><p>No variables yet. Insert one where the message should change for each person.</p>`;
+ const val=need.filter(n=>!lgc(n)),lg=need.filter(lgc),miss=val.filter(n=>!S.data[n]).length;
+ return `<div class="vh"><h2>Sample data</h2><span>${miss?`${miss} of ${val.length} still empty`:'All filled in'}</span></div><ul>${val.map(n=>`<li data-row="${n}"><div class="vl"><button type="button" class="vn" data-jump="${n}" title="Find it in the code">${n}</button>${uses(n).length>1?`<span class="uses">${uses(n).length} uses</span>`:''}</div><input class="in" id="d-${n}" data-data="${n}" aria-label="Sample value for ${n}" placeholder="Sample value" value="${esc(S.data[n]||'')}"></li>`).join('')}</ul>${lg.length?`<p class="lgn">Used only by a condition or loop: ${lg.map(n=>`<button type="button" class="vn" data-jump="${n}">${n}</button>`).join(', ')}</p>`:''}`}
+const LY=[['1','Three columns'],['2','Data on top'],['3','Tabs']];
+function updateEditor(){const t=cur(),s=S.text??saved(t);
+ $('#eh').innerHTML=edHead();$('#ev').innerHTML=vars(t,s);$('#ep').innerHTML=show(t,s,true);{const n=$('#ep').querySelectorAll('[data-lg]').length;$('#en').textContent=n?`${n===1?'1 part depends':n+' parts depend'} on a condition or loop, which this preview does not run.`:''}$('#ep').style.maxWidth=S.narrow?'390px':'';$('#narrow').setAttribute('aria-pressed',S.narrow);
+ $('#tabs').innerHTML=TABS.map(x=>`<label><input type="radio" name="tab" value="${x[0]}" ${S.tab===x[0]?'checked':''}>${x[1]}</label>`).join('');$('#ed').dataset.tab=S.tab;$('#ed').dataset.ly=S.ly;{const v=inputs(s).filter(n=>exprs(s).some(e=>e.vars.includes(n)&&e.kind!=='logic')),k=v.filter(n=>S.data[n]).length;$('#lt').innerHTML=[['code','Code'],['data',`Sample data, ${k} of ${v.length}`]].map(x=>`<button type="button" data-side="${x[0]}" aria-pressed="${(S.tab==='data')===(x[0]==='data')}">${x[1]}</button>`).join('')}
+ M.sync(t,s)}
+
+/* ---------- Monaco ---------- */
+const M={ed:null,host:Object.assign(document.createElement('div'),{className:'mhost'}),deco:null,hit:null,quiet:false,
+ sync(t,s){const m=$('#mon');if(!this.ed){if(!$('#code'))m.innerHTML='<textarea id="code" spellcheck="false" aria-label="Template source"></textarea>';if($('#code').value!==s)$('#code').value=s;return}
+  if(this.host.parentNode!==m){m.replaceChildren(this.host);this.ed.layout()}
+  if(this.ed.getValue()!==s){this.quiet=true;this.ed.setValue(s);this.quiet=false;this.hit.clear()}
+  monaco.editor.setModelLanguage(this.ed.getModel(),t.type==='HTML'?'html':'plaintext');this.paint(s)},
+ range(a,b){const m=this.ed.getModel();return monaco.Range.fromPositions(m.getPositionAt(a),m.getPositionAt(b))},
+ paint(s){this.deco.set(exprs(s).flatMap(e=>[{range:this.range(e.start+e.src.indexOf(e.name),e.start+e.src.indexOf(e.name)+e.name.length),options:{inlineClassName:'x-name x-'+e.kind+(e.kind==='value'&&!S.data[e.name]?' x-none':'')}},{range:this.range(e.start,e.end),options:{inlineClassName:'x',hoverMessage:{value:e.kind==='value'?`**${e.name}**  \n${S.data[e.name]?'Sample value: '+S.data[e.name].replace(/[\\`*_\[\]<>]/g,''):'No sample value yet'}`:e.kind==='link'?'Link':'Condition, loop or calculation. The preview does not run it.'}}}]))},
+ mark(a,b,whole){if(!this.ed)return;this.hit.set([{range:this.range(a,b),options:whole?{isWholeLine:true,className:'hitline'}:{className:'hit'}}]);this.ed.revealRangeInCenterIfOutsideViewport(this.range(a,b))},
+ jump(n){const s=this.ed?.getValue();if(!s)return;S.tab='code';const es=exprs(s).filter(e=>e.vars.includes(n));if(!es.length)return;const at=this.ed.getModel().getOffsetAt(this.ed.getPosition()),e=es.find(x=>x.start>at)||es[0];updateEditor();this.ed.setSelection(this.range(e.start,e.end));this.mark(e.start,e.end);this.ed.focus();pick(`[data-var="${n}"]`)},
+ boot(){if(!window.require?.config)return;require.config({paths:{vs:CDN}});require(['vs/editor/editor.main'],()=>{
+  const c=(token,foreground)=>({token,foreground});
+  monaco.editor.defineTheme('echo',{base:'vs-dark',inherit:true,rules:[c('tag','8FD3CC'),c('delimiter.html','6FA8A2'),c('attribute.name','B9CFFF'),c('attribute.value','FFC2A8'),c('string','FFC2A8'),c('comment','8FA5A1')],colors:{'editor.background':'#0A2322','editor.foreground':'#E4EFEC','editorLineNumber.foreground':'#7FA09B','editorLineNumber.activeForeground':'#FFFFFF','editor.lineHighlightBackground':'#103230','editor.lineHighlightBorder':'#00000000','editor.selectionBackground':'#2E6C6A','editorCursor.foreground':'#F3F1DF','editorSuggestWidget.background':'#143C3A','editorSuggestWidget.selectedBackground':'#2E6C6A','editorHoverWidget.background':'#143C3A','editorWidget.background':'#143C3A','input.background':'#0A2322'}});
+  this.host.style.cssText='width:100%;height:100%';
+  this.ed=monaco.editor.create(this.host,{value:'',language:'html',theme:'echo',ariaLabel:'Template source',automaticLayout:true,fontFamily:"'JetBrains Mono', ui-monospace, monospace",fontLigatures:false,fontSize:15,lineHeight:27,minimap:{enabled:false},padding:{top:14,bottom:14},scrollBeyondLastLine:false,wordWrap:'on',lineNumbersMinChars:3,folding:false,bracketPairColorization:{enabled:false},guides:{indentation:false},stickyScroll:{enabled:false},overviewRulerLanes:0,scrollbar:{verticalScrollbarSize:10}});
+  this.deco=this.ed.createDecorationsCollection();this.hit=this.ed.createDecorationsCollection();window.__ed=this.ed;
+  this.ed.onDidChangeModelContent(()=>{if(this.quiet)return;S.text=this.ed.getValue();S.failed=false;this.hit.clear();render()});
+  this.ed.onDidChangeCursorPosition(e=>{if(e.reason!==3&&e.source!=='mouse')return;const m=this.ed.getModel(),o=m.getOffsetAt(e.position);const x=exprs(m.getValue()).find(x=>o>=x.start&&o<=x.end&&x.kind==='value');if(x)return pick(`[data-var="${x.name}"]`);const b=spans(m.getValue()).filter(q=>o>=q.a&&o<=q.b).at(-1);pick(b?`[data-o="${b.a}"]`:null)});
+  monaco.languages.registerCompletionItemProvider(['html','plaintext'],{triggerCharacters:['$','{','.'],provideCompletionItems:(m,pos)=>{const line=m.getLineContent(pos.lineNumber),before=line.slice(0,pos.column-1),after=line.slice(pos.column-1),hit=before.match(/(?:\[\[|\[\()?\$\{?([\w.]*)$/);if(!hit&&!this.ask)return {suggestions:[]};this.ask=false;
+   const typed=hit?hit[0]:'',tail=typed.includes('{')?(after.match(/^\}(\]\]|\)\])?/)?.[0].length??0):0,attr=/=\s*"[^"]*$/.test(before),txt=S.list.find(t=>t.id===S.cur)?.type==='TEXT';
+   const w=n=>attr?'\\${'+n+'\\}':txt?'[(\\${'+n+'\\})]':'[[\\${'+n+'\\}]]',range=new monaco.Range(pos.lineNumber,pos.column-typed.length,pos.lineNumber,pos.column+tail),R=monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,all=[...new Set([...inputs(m.getValue()),...S.list.flatMap(t=>inputs(saved(t)))])],here=inputs(m.getValue());
+   const part=hit?.[1];if(part&&!all.some(n=>n.startsWith(part)))all.push(part);
+   return {incomplete:true,suggestions:[...all.map((n,i)=>({label:n,detail:here.includes(n)?(S.data[n]||'in this template'):n===part?'new variable':'from other templates',kind:monaco.languages.CompletionItemKind.Variable,insertText:w(n),insertTextRules:R,filterText:typed.replace(/[\w.]*$/,'')+n,sortText:(here.includes(n)?'0':'1')+String(i).padStart(3,'0'),range})),{label:'New variable…',kind:monaco.languages.CompletionItemKind.Snippet,insertText:w('${1:name}'),insertTextRules:R,filterText:typed+'~',sortText:'2',range}]}}});
+  document.fonts?.ready.then(()=>monaco.editor.remeasureFonts());if(S.view==='editor')render()})}};
+const matchNarrow=()=>$('#frame').clientWidth<=760;
+const pick=q=>{const vn=q?.match(/data-var="([^"]+)/)?.[1];document.querySelectorAll('#ev li').forEach(l=>{const on=l.dataset.row===vn;l.classList.toggle('on',on);if(on&&!matchNarrow())l.scrollIntoView({block:'nearest'})});document.querySelectorAll('#ep .sel').forEach(e=>e.classList.remove('sel'));if(q)document.querySelectorAll('#ep '+q).forEach((e,i)=>{e.classList.add('sel');if(!i&&!matchNarrow())e.scrollIntoView({block:'nearest'})})};
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs';
+self.MonacoEnvironment={getWorkerUrl:()=>URL.createObjectURL(new Blob([`self.MonacoEnvironment={baseUrl:'${CDN.replace('/vs','/')}'};importScripts('${CDN}/base/worker/workerMain.js')`],{type:'text/javascript'}))};
+
+function detail(){const t=cur(),need=inputs(saved(t)),d=t.draft!=null;
+ const vd=d?(S.v==='a'?`<table class="tb"><tbody><tr><th>Version</th><td class="mono">${t.version}</td><td>What others use</td></tr><tr><th>Draft</th><td></td><td>Edited ${t.edited.toLowerCase()}</td></tr></tbody></table>`:S.v==='b'?`<div class="note"><b>There is a draft.</b> Others still use ${t.version}. This preview shows the draft.</div>`:`<ol><li style="padding:14px 18px;border-radius:14px;background:var(--night);color:#fff"><b>Draft</b>, edited ${t.edited.toLowerCase()}</li><li style="padding:14px 18px"><b class="mono">${t.version}</b>, what others use</li></ol>`):`<p><b class="mono">${t.version}</b>, edited ${t.edited.toLowerCase()}. No draft.</p>`;
+ return `<header class="dark"><div class="wrap" style="padding-block:16px 36px;display:flex;flex-direction:column;gap:16px"><div>${brand}</div><div class="row" style="align-items:flex-end;gap:20px 40px"><div class="grow" style="flex-basis:300px"><h1 style="margin-bottom:8px">${esc(t.name)}</h1><p style="font-size:18px">${kind(t)}. Version ${t.version}${d?', with a draft in progress':''}.</p></div><div class="row">${btn('Export','data-dlg="export"')}${btn('Open in editor',`data-edit="${t.id}"`,'pri')}</div></div></div></header><main class="wrap two"><article class="msg" style="flex:1 1 340px">${show(t,saved(t),true)}</article><div style="flex:1.2 1 340px;display:flex;flex-direction:column;gap:40px"><section><h2 style="margin-bottom:14px">Version and draft</h2>${vd}</section><section><h2 style="margin-bottom:14px">Data it needs</h2>${need.length?`<div class="row" style="gap:10px">${need.map(n=>`<span class="tag">${n}</span>`).join('')}</div>`:'<p>None. The message is always the same.</p>'}</section></div></main>`}
+
+/* ---------- dialogs ---------- */
+const radio=(n,v,on,b,sub,right='')=>`<label class="ch"><input type="radio" name="${n}" data-f="${n}" value="${v}" ${on?'checked':''}><span class="grow"><b>${b}</b><span class="mut">${sub}</span></span>${right}</label>`;
+const fail=d=>d.err?`<p class="err" role="alert">${d.err}</p>`:'';
+const acts=(ok,c='pri',no='Cancel')=>`<div class="acts">${btn(no,'data-act="close"')}<button type="submit" class="b ${c}">${ok}</button></div>`;
+const D={
+ create:d=>['New template',`<label><b style="display:block;margin-bottom:6px;font-weight:600">Name</b><input id="cname" class="in" data-f="name" autocomplete="off" placeholder="Monthly newsletter" value="${esc(d.name||'')}" aria-invalid="${!!d.err}"></label><fieldset><legend>Type</legend>${radio('type','HTML',d.type!=='TEXT','HTML','Emails and pages, with Thymeleaf expressions')}${radio('type','TEXT',d.type==='TEXT','Plain text','Text messages and plain-text emails')}</fieldset>${fail(d)}${acts('Create template')}`],
+ import:d=>['Import a template',`<label class="drop"><b style="font:600 20px/1.3 var(--head)">Choose a file or drop it here</b><span class="mut">JSON from Echo, HTML or plain text, up to 1 MB</span><input id="file" type="file" accept=".json,.html,.htm,.txt"></label>${fail(d)}<div class="row"><button type="button" class="proto" data-act="impok">Prototype: import a good file</button><button type="button" class="proto" data-act="impbad">Prototype: import a broken file</button></div><div class="acts">${btn('Cancel','data-act="close"')}</div>`],
+ export:d=>{const t=cur(),s=S.text??saved(t),has=s!==t.content,fs=t.type==='HTML'?[['HTML','HTML','The template as it is, for a Thymeleaf server'],['TXT','Plain text','The text version, with its expressions'],['JSON','JSON','Everything Echo needs to import it again']]:[['TXT','Plain text','The template as it is'],['JSON','JSON','Everything Echo needs to import it again']];const f=d.format||fs[0][0];const need=inputs(d.source==='draft'?s:t.content);
+  return ['Export '+esc(t.name),`${has?`<fieldset><legend>Content</legend><div class="seg"><label><input type="radio" name="source" data-f="source" value="version" ${d.source!=='draft'?'checked':''}>Version ${t.version}</label><label><input type="radio" name="source" data-f="source" value="draft" ${d.source==='draft'?'checked':''}>${dirty()?'What you see now':'Draft'}</label></div></fieldset>`:''}<fieldset><legend>Format</legend>${fs.map(x=>radio('format',x[0],f===x[0],x[1],x[2])).join('')}</fieldset>${need.length?`<p class="mut">Data to provide: <span class="mono" style="color:var(--ink);overflow-wrap:anywhere">${need.join(', ')}</span></p>`:''}${acts('Export '+fs.find(x=>x[0]===f)[1])}`]},
+ version:d=>{const t=cur(),s=S.text??saved(t),a=inputs(t.content),b=inputs(s),add=b.filter(x=>!a.includes(x)),rem=a.filter(x=>!b.includes(x)),k=d.inc||(add.length?'MAJOR':'PATCH');
+  return ['Save a new version',`${add.length||rem.length?`<div class="note"><b>The data it needs has changed</b>${add.length?`<br>Now needed: <span class="mono">${add.join(', ')}</span>`:''}${rem.length?`<br>No longer used: <span class="mono">${rem.join(', ')}</span>`:''}</div>`:''}<fieldset><legend>What kind of change is it?</legend>${[['PATCH','Fix','A correction or small tweak'],['MINOR','Addition','New content, same data still works'],['MAJOR','Breaking','Whoever sends the data must change something']].map(x=>radio('inc',x[0],k===x[0],x[1],x[2],`<span class="mono">${next(t.version,x[0])}</span>`)).join('')}</fieldset><p class="mut">Others use ${t.version} now. They get the new version as soon as you save.</p>${fail(d)}${acts('Save '+next(t.version,k))}`]},
+ discard:()=>['Discard the draft?',`<p>Your changes since ${cur().version} are deleted. This cannot be undone.</p>${acts('Discard draft','bad','Keep draft')}`],
+ leave:d=>['Keep your changes?',`<p>${esc(cur().name)} has changes that are not saved.</p>${fail(d)}<div class="acts">${btn('Stay','data-act="close"')}${btn('Leave without saving','data-act="drop"')}<button type="submit" class="b pri">Save draft and leave</button></div>`]};
+function layer(){const d=S.d;if(!d||d.k==='inline')return ['',''];const[t,b]=D[d.k](d),small=['discard','leave'].includes(d.k),full=S.v==='c'&&!small;
+ const form=`<form data-form="${d.k}" novalidate style="display:flex;flex-direction:column;gap:22px;flex:1">${b}</form>`;
+ return ['c'+S.v.toUpperCase()+(S.v==='c'?(small?' small':' full'):''),full?`<div class="dlg" role="dialog" aria-modal="true" aria-label="${t}"><div class="dark"><div class="body" style="padding-block:28px;gap:8px"><button class="lnk" data-act="close" style="color:#fff">Back</button><h1 style="font-size:40px">${t}</h1></div></div><div class="body" style="width:100%">${form}</div></div>`
+  :`<div class="back" data-act="close"></div><div class="dlg" role="dialog" aria-modal="true" aria-label="${t}"><h2>${t}</h2>${form}</div>`]}
+
+/* ---------- render ---------- */
+let dlgOpen=null;
+function render(){
+ const f=document.activeElement,id=f?.id,sel=id&&f.selectionStart!=null&&f.type!=='file'?[f.selectionStart,f.selectionEnd]:null,rf=f?.type==='radio'?[f.name,f.value]:null,top=0;
+ const sc=$('#scroll'),y=sc.scrollTop,key=S.view+S.cur+S.v;
+ if(!S.list.length&&S.view!=='list')S.view='list';
+ if(S.view==='editor'){if(!$('#ed'))sc.innerHTML=editor();updateEditor()}else sc.innerHTML=S.view==='list'?list[S.v]():detail();
+ sc.classList.toggle('edit',S.view==='editor');
+ const q=$('#q');if(q)q.value=S.q;
+ sc.scrollTop=render.key===key?y:0;render.key=key;
+ const[c,h]=layer(),L=$('#layer');L.className=c;L.innerHTML=h;sc.inert=!!h;
+ $('#toasts').innerHTML=S.toast?`<div class="toast ${S.toast[1]?'f':''}">${esc(S.toast[0])}</div>`:'';
+ $('#stage').className=S.phone?'phone':'';
+ $('#sw').innerHTML=`<button data-v="-1" aria-label="Previous variant">←</button><strong>${S.view==='editor'?`Editor ${S.ly} (${LY[S.ly-1][1]})`:`${S.v.toUpperCase()} (${NAMES[S.v]})`}</strong><button data-v="1" aria-label="Next variant">→</button><select id="sview" aria-label="Screen">${[['list','List'],['template','Template page'],['editor','Editor']].map(x=>`<option value="${x[0]}" ${S.view===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select><select id="sst" aria-label="State">${Object.entries(STATES).map(x=>`<option value="${x[0]}" ${S.st===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select><button class="opt" data-act="phone" aria-pressed="${S.phone}">Phone</button><button data-act="reset">Reset</button>`;
+ if(id&&document.activeElement!==f){const e=document.getElementById(id);if(e&&!e.closest('[inert]')){e.focus({preventScroll:true});if(sel)try{e.setSelectionRange(...sel)}catch{}}}
+ else if(rf)document.querySelector(`input[name="${rf[0]}"][value="${rf[1]}"]`)?.focus();
+ const now=h?S.d.k:null;if(now&&now!==dlgOpen)$('#layer input:not([type=file]),#layer button[type=submit],#layer .b')?.focus();dlgOpen=now;
+}
+let timer;const toast=(m,bad)=>{S.toast=[m,bad];clearTimeout(timer);timer=setTimeout(()=>{S.toast=null;render()},4500)};
+const NOSPACE='Not saved: this browser has no space left. Export the template to keep your work.';
+function go(view,id){S.view=view;if(id)S.cur=id;S.text=null;S.failed=false;S.d=null}
+function leave(view,id){if(S.view==='editor'&&dirty())S.d={k:'leave',to:[view,id]};else go(view,id)}
+function saveDraft(){const t=cur();if(S.st==='nosave'){S.failed=true;if(S.v==='a')toast(NOSPACE,true);return false}t.draft=S.text===t.content?undefined:S.text??t.draft;t.edited='Just now';S.text=null;S.failed=false;return true}
+function add(name,type,content){const id=Math.max(0,...S.list.map(t=>t.id))+1;S.list.unshift(T(id,name,type,'1.0.0','Just now',content));if(S.st==='empty')S.st='ok';go('editor',id)}
+function create(d){if(!d.name?.trim())d.err='Enter a name for the template.';else if(S.st==='nosave')d.err='Not created: this browser has no space left.';else add(d.name.trim(),d.type||'HTML',d.type==='TEXT'?'Hello':'<h1>Hello</h1>')}
+const submit={create:()=>create(S.d),inline:()=>{S.d={name:'',type:'HTML',...S.d,k:'inline'};create(S.d)},
+ export(){const t=cur(),f=S.d.format||(t.type==='HTML'?'HTML':'TXT'),dr=S.d.source==='draft';S.d=null;toast(`Would download ${t.name.toLowerCase().replaceAll(' ','-')}_${dr?'draft':t.version}.${f.toLowerCase()}`)},
+ version(){const t=cur(),s=S.text??saved(t);if(S.st==='nosave'){S.d.err=NOSPACE;return}const k=S.d.inc||(inputs(s).some(x=>!inputs(t.content).includes(x))?'MAJOR':'PATCH');t.version=next(t.version,k);t.content=s;t.draft=undefined;t.edited='Just now';S.text=null;S.failed=false;S.d=null;toast(`Version ${t.version} saved`)},
+ discard(){cur().draft=undefined;S.text=null;S.d=null;toast('Draft discarded')},
+ leave(){const to=S.d.to;if(saveDraft())go(...to);else S.d.err=NOSPACE}};
+const act={close(){S.d=null},drop(){go(...S.d.to)},clear(){S.q=''},narrow(){S.narrow=!S.narrow},find(){M.ed?.getAction('actions.find').run()},insert(){if(!M.ed)return;S.tab='code';M.ask=true;setTimeout(()=>{M.ed.focus();M.ed.trigger('ui','editor.action.triggerSuggest',{})},30)},retry(){S.st='ok'},draft:saveDraft,phone(){S.phone=!S.phone},
+ reset(){S={...S,st:'ok',q:'',list:SEED(),cur:1,text:null,d:null,failed:false,toast:null}},
+ impok(){if(S.st==='nosave'){S.d.err='Not imported: this browser has no space left.';return}add('Delivery Delayed','HTML','<h1>Your parcel is late</h1>\n<p>Sorry, [[${customer.firstName}]]. The new date is [[${order.eta}]].</p>');toast('Imported “Delivery Delayed”')},
+ impbad(){S.d.err='This file is not a template exported from Echo: “content” is missing.'}};
+document.addEventListener('click',e=>{const inPv=e.target.closest('#ep');if(inPv){const v=e.target.closest('[data-var]'),o=e.target.closest('[data-o]');if(v&&(S.ly==='3'||matchNarrow())){S.tab='data';updateEditor();pick(`[data-var="${v.dataset.var}"]`);document.getElementById('d-'+v.dataset.var)?.focus()}else if(v)M.jump(v.dataset.var);else if(o&&M.ed){const q=spans(M.ed.getValue()).find(x=>x.a===+o.dataset.o);if(q){S.tab='code';updateEditor();pick(`[data-o="${q.a}"]`);M.mark(q.a,q.b,true)}}return}
+ const sd=e.target.closest('[data-side]');if(sd){S.tab=sd.dataset.side;return render()}
+ const jb=e.target.closest('[data-jump]');if(jb)return M.jump(jb.dataset.jump);
+ const b=e.target.closest('[data-go],[data-open],[data-edit],[data-dlg],[data-act],[data-submit],[data-v]');if(!b||b.disabled)return;const d=b.dataset;
+ if(d.v&&S.view==='editor')S.ly=String((+S.ly-1+ +d.v+3)%3+1);
+ else if(d.v){S.v=V[(V.indexOf(S.v)+ +d.v+3)%3];location.hash=S.v}
+ else if(d.go)leave(d.go);else if(d.open)leave('template',+d.open);else if(d.edit)leave('editor',+d.edit);else if(d.dlg)S.d={k:d.dlg,source:dirty()||S.view==='editor'&&cur().draft!=null?'draft':'version'};else if(d.submit)submit[d.submit]();else act[d.act]();render()});
+document.addEventListener('submit',e=>{e.preventDefault();submit[e.target.dataset.form]?.();render()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q')S.q=t.value;else if(t.id==='code'){S.text=t.value;S.failed=false}else if(t.dataset.data)S.data[t.dataset.data]=t.value;else if(t.dataset.f){if(t.closest('[data-form=inline]'))S.d={name:'',type:'HTML',...S.d,k:'inline'};S.d[t.dataset.f]=t.value;S.d.err=''}else return;render()});
+async function read(f){if(!f)return;try{if(f.size>1e6)throw Error('This file is larger than 1 MB.');const s=await f.text(),n=f.name.replace(/\.\w+$/,'');if(/\.json$/i.test(f.name)){let j;try{j=JSON.parse(s)}catch{throw Error('This file is not valid JSON.')}if(typeof j.content!=='string')throw Error('This file is not a template exported from Echo: “content” is missing.');add(String(j.name||n),j.type==='TEXT'?'TEXT':'HTML',j.content)}else if(/\.(html?|txt)$/i.test(f.name))add(n,/txt$/i.test(f.name)?'TEXT':'HTML',s);else throw Error('Echo imports only JSON, HTML and text files.')}catch(x){S.d={k:'import',err:x.message}}render()}
+document.addEventListener('change',e=>{const t=e.target;if(t.name==='tab'){S.tab=t.value;return render()}if(t.id==='file')read(t.files[0]);else if(t.id==='sview'){go(t.value);render()}else if(t.id==='sst'){const was=S.st;S.st=t.value;S.d=null;S.failed=false;if(t.value==='empty'){S.list=[];go('list')}else{if(was==='empty'&&!S.list.length)S.list=SEED();if(t.value==='loading'||t.value==='error')go('list');if(t.value==='nosave'){go('editor',1);S.text=saved(cur())+'\n<p>See you soon.</p>'}}render()}});
+document.addEventListener('dragover',e=>{if(e.target.closest?.('.drop'))e.preventDefault()});document.addEventListener('drop',e=>{if(e.target.closest?.('.drop')){e.preventDefault();read(e.dataTransfer.files[0])}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.d){S.d=null;render()}else if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();if(S.view==='editor'&&dirty()){saveDraft();render()}}else if(/^Arrow(Left|Right)$/.test(e.key)&&!S.d&&!e.target.matches('input,textarea,select')){$(`#sw [data-v="${e.key==='ArrowLeft'?-1:1}"]`).click()}
+ else if(e.key==='Tab'&&S.d&&S.d.k!=='inline'){const x=[...$('#layer').querySelectorAll('button,input')].filter(n=>!n.disabled);if(!x.length)return;if(e.shiftKey?document.activeElement===x[0]:document.activeElement===x.at(-1)){e.preventDefault();(e.shiftKey?x.at(-1):x[0]).focus()}}});
+const fromHash=()=>{const h=location.hash.slice(1);if(V.includes(h)&&h!==S.v){S.v=h;render()}};addEventListener('hashchange',fromHash);
+if(V.includes(location.hash.slice(1)))S.v=location.hash.slice(1);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);const start=d=>{if(d?.list)S=d;render();M.boot()};hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
