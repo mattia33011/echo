@@ -1,6 +1,6 @@
 {
-  "name": "MyWebSite",
-  "short_name": "MySite",
+  "name": "Echo",
+  "short_name": "Echo",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

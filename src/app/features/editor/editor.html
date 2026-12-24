@@ -1,0 +1,111 @@
+<app-header>
+  @if (template(); as template) {
+    <span class="text-line max-sm:hidden" aria-hidden="true">/</span>
+    <h1 class="min-w-0 truncate font-medium">{{ template.name }}</h1>
+    <span class="font-mono text-xs text-muted max-sm:hidden">{{ template.version }}</span>
+    <span role="status" class="text-xs whitespace-nowrap text-warn">{{
+      dirty() ? 'Unsaved' : hasDraft() ? 'Draft saved' : ''
+    }}</span>
+    @if (hasDraft() && !dirty()) {
+      <button
+        type="button"
+        class="btn max-md:hidden"
+        [disabled]="saving()"
+        (click)="discardDraft()"
+      >
+        Discard draft
+      </button>
+    }
+    <span class="flex-1"></span>
+    <button
+      type="button"
+      class="btn max-md:w-8 max-md:px-0"
+      [class.bg-raised]="showPreview()"
+      [attr.aria-pressed]="showPreview()"
+      (click)="showPreview.set(!showPreview())"
+    >
+      <app-icon name="preview" />
+      <span class="max-md:sr-only">Preview</span>
+    </button>
+    <button type="button" class="btn max-md:w-8 max-md:px-0" (click)="export()">
+      <app-icon name="export" />
+      <span class="max-md:sr-only">Export</span>
+    </button>
+    <button
+      type="button"
+      class="btn btn-outline"
+      title="Keep your work without creating a version (Ctrl/Cmd+S)"
+      [disabled]="saving() || !dirty()"
+      (click)="saveDraft()"
+    >
+      <span class="max-md:hidden">Save draft</span><span class="md:hidden">Draft</span>
+    </button>
+    <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="saveVersion()">
+      <span class="max-md:hidden">Save version</span><span class="md:hidden">Save</span>
+    </button>
+  } @else {
+    <span class="flex-1"></span>
+  }
+</app-header>
+
+<div class="flex min-h-0 flex-1">
+  <nav
+    class="hidden w-56 shrink-0 flex-col overflow-auto border-r border-line py-2 lg:flex"
+    aria-label="Templates"
+  >
+    @for (item of service.templates(); track item.id) {
+      <a
+        class="flex min-h-9 items-center gap-2 px-4 text-muted -outline-offset-2 hover:bg-raised hover:text-ink"
+        [routerLink]="['/editor', item.id]"
+        routerLinkActive="bg-raised font-medium !text-ink"
+        ariaCurrentWhenActive="page"
+      >
+        <app-icon [name]="item.type === 'HTML' ? 'code' : 'text'" />
+        <span class="truncate">{{ item.name }}</span>
+      </a>
+    }
+  </nav>
+
+  @if (template(); as template) {
+    <main class="flex min-h-0 min-w-0 flex-1 max-md:flex-col" [style.--split]="ratio() + '%'">
+      <app-code-editor
+        class="min-h-0 min-w-0"
+        [class]="showPreview() ? 'max-md:flex-1 md:w-(--split)' : 'flex-1'"
+        [(value)]="draft"
+        [language]="template.syntax === 'HTML' ? 'html' : 'plaintext'"
+        [thymeleaf]="template.renderEngine === 'THYMELEAF'"
+        (save)="saveDraft()"
+      />
+      @if (showPreview()) {
+        <div
+          appSplitter
+          [(ratio)]="ratio"
+          class="w-1.5 shrink-0 cursor-col-resize touch-none bg-line transition-colors hover:bg-accent max-md:hidden"
+          aria-label="Resize preview"
+        ></div>
+        <app-template-preview
+          class="min-h-0 min-w-0 flex-1 max-md:border-t max-md:border-line"
+          [template]="template"
+          [content]="draft()"
+        />
+      }
+    </main>
+  } @else {
+    <main class="flex flex-col items-start gap-3 p-6">
+      @if (service.isLoading()) {
+        <p role="status" class="text-muted">Loading template…</p>
+      } @else if (service.error()) {
+        <h1 class="text-base font-semibold">The template could not be loaded</h1>
+        <p class="text-muted">The API did not respond.</p>
+        <button type="button" class="btn btn-outline" (click)="service.reload()">Try again</button>
+      } @else {
+        <h1 class="text-base font-semibold">Template not found</h1>
+        <p class="text-muted">It may have been deleted, or the link is wrong.</p>
+        <a routerLink="/" class="btn btn-outline">
+          <app-icon name="back" />
+          All templates
+        </a>
+      }
+    </main>
+  }
+</div>
