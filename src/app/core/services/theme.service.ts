@@ -1,39 +1,26 @@
-import { Injectable, signal, effect } from '@angular/core';
+import { DOCUMENT, Injectable, effect, inject, signal } from '@angular/core';
 
-@Injectable({
-  providedIn: 'root',
-})
+const STORAGE_KEY = 'theme';
+
+@Injectable({ providedIn: 'root' })
 export class ThemeService {
-  isDarkMode = signal<boolean>(false);
+  private readonly document = inject(DOCUMENT);
+  private readonly _isDark = signal(initialTheme());
+  readonly isDark = this._isDark.asReadonly();
 
   constructor() {
-    this.initTheme();
-
-    // Persist changes
     effect(() => {
-      const isDark = this.isDarkMode();
-      localStorage.setItem('theme', isDark ? 'dark' : 'light');
-
-      if (isDark) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
+      this.document.documentElement.style.colorScheme = this._isDark() ? 'dark' : 'light';
     });
   }
 
-  private initTheme() {
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme) {
-      this.isDarkMode.set(savedTheme === 'dark');
-    } else {
-      // Check system preference
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      this.isDarkMode.set(prefersDark);
-    }
+  toggle() {
+    this._isDark.update((dark) => !dark);
+    localStorage.setItem(STORAGE_KEY, this._isDark() ? 'dark' : 'light');
   }
+}
 
-  toggleTheme() {
-    this.isDarkMode.update((prev) => !prev);
-  }
+function initialTheme(): boolean {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  return saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
 }

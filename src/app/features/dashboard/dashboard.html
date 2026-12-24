@@ -1,0 +1,102 @@
+<app-header>
+  <span class="flex-1"></span>
+  <button type="button" class="btn" (click)="dialogs.importTemplate()">
+    <app-icon name="import" />
+    Import
+  </button>
+  <button type="button" class="btn btn-primary" (click)="dialogs.createTemplate()">
+    <app-icon name="plus" />
+    New template
+  </button>
+</app-header>
+
+<main class="flex min-h-0 flex-1">
+  <section class="flex min-w-0 flex-1 flex-col" aria-labelledby="templates-title">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4 sm:px-6">
+      <h1 id="templates-title" class="flex-1 text-xl font-semibold">Templates</h1>
+      <div class="relative w-full sm:w-64">
+        <app-icon name="search" class="absolute top-2.5 left-3 text-muted" />
+        <input
+          #search
+          type="search"
+          class="field pl-9"
+          placeholder="Search by name"
+          aria-label="Search templates by name"
+          [value]="query()"
+          (input)="query.set(search.value)"
+        />
+      </div>
+    </div>
+
+    <div class="min-h-0 flex-1 overflow-auto border-t border-line">
+      @if (service.error()) {
+        <div role="alert" class="flex flex-col items-start gap-3 px-4 py-10 sm:px-6">
+          <h2 class="text-base font-semibold">Templates could not be loaded</h2>
+          <p class="text-muted">
+            The API did not respond. In development, start it with
+            <code class="font-mono text-ink">npm run mock</code>.
+          </p>
+          <button type="button" class="btn btn-outline" (click)="service.reload()">
+            Try again
+          </button>
+        </div>
+      } @else if (service.isLoading() && !service.templates().length) {
+        <p role="status" class="px-4 py-10 text-muted sm:px-6">Loading templates…</p>
+      } @else {
+        <ul>
+          @for (template of templates(); track template.id) {
+            <li>
+              <a
+                class="grid min-h-12 grid-cols-[auto_1fr_auto] items-center gap-x-3 border-b border-line px-4 -outline-offset-2 hover:bg-raised sm:grid-cols-[auto_1fr_4rem_7rem] sm:px-6"
+                [class]="previewed()?.id === template.id ? 'lg:bg-raised' : ''"
+                [routerLink]="['/editor', template.id]"
+                (mouseenter)="previewed.set(template)"
+                (focus)="previewed.set(template)"
+              >
+                <app-icon class="text-accent" [name]="template.type === 'HTML' ? 'code' : 'text'" />
+                <span class="truncate font-medium">
+                  {{ template.name }}
+                  <span class="sr-only">, {{ template.type }}</span>
+                  @if (template.draft != null) {
+                    <span class="ml-2 text-xs font-normal text-warn">Draft</span>
+                  }
+                </span>
+                <span class="font-mono text-xs text-muted">{{ template.version }}</span>
+                <span class="text-right text-muted max-sm:hidden">{{
+                  template.updatedAt | date: 'mediumDate'
+                }}</span>
+              </a>
+            </li>
+          } @empty {
+            <li class="flex flex-col items-start gap-3 px-4 py-10 sm:px-6">
+              @if (query()) {
+                <p>No template matches “{{ query() }}”.</p>
+                <button type="button" class="btn btn-outline" (click)="query.set('')">
+                  Clear search
+                </button>
+              } @else {
+                <p>There are no templates yet. Create one, or import a JSON file.</p>
+                <button type="button" class="btn btn-primary" (click)="dialogs.createTemplate()">
+                  New template
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </section>
+
+  @if (previewed(); as template) {
+    <aside
+      class="hidden w-[45%] flex-col border-l border-line bg-surface lg:flex"
+      aria-label="Preview"
+    >
+      <div class="flex h-17 shrink-0 items-center gap-3 border-b border-line px-4">
+        <p class="min-w-0 flex-1 truncate font-medium">{{ template.name }}</p>
+        <a class="btn btn-outline" [routerLink]="['/editor', template.id]">Open in editor</a>
+      </div>
+      <app-template-preview class="min-h-0 flex-1" [template]="template" />
+    </aside>
+  }
+</main>

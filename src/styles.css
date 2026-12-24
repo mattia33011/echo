@@ -1,121 +1,111 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
-@plugin 'tailwindcss/plugin';
-@custom-variant dark (&:where(.dark, .dark *));
+@import '@angular/cdk/overlay-prebuilt.css';
+@import '@fontsource-variable/ibm-plex-sans';
+@import '@fontsource/ibm-plex-mono/400.css';
 
-@import 'primeicons/primeicons.css';
+/* Every colour resolves through light-dark(), so switching theme only means changing
+   `color-scheme` on <html> (see ThemeService). The accent comes from the logo. */
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-canvas: light-dark(#f2f5f4, #0f1615);
+  --color-surface: light-dark(#ffffff, #151e1d);
+  --color-raised: light-dark(#e8eeed, #1f2b2a);
+  --color-line: light-dark(#d5dedc, #2b3937);
+  --color-control: light-dark(#7d8d8a, #6a7c79);
+  --color-ink: light-dark(#14201f, #e3eae9);
+  --color-muted: light-dark(#53625f, #9aaba8);
+  --color-accent: light-dark(#2e6c6a, #74bdb8);
+  --color-accent-strong: light-dark(#235553, #93d0cc);
+  --color-on-accent: light-dark(#ffffff, #0c1817);
+  --color-danger: light-dark(#a3302a, #f0948c);
+  --color-warn: light-dark(#8a5000, #e5b15c);
 
-/* Fix for full width SelectButton */
-.p-selectbutton-full {
-  display: flex !important;
-  width: 100% !important;
-}
-.p-selectbutton-full .p-button {
-  flex: 1 !important;
-  justify-content: center !important;
-}
-
-/* Cleaner Splitter Gutter */
-.p-splitter .p-splitter-gutter {
-  background: transparent !important;
-  border: none !important;
-}
-.p-splitter-gutter-handle {
-  background: #cbd5e1 !important; /* slate-300 */
-}
-.dark .p-splitter-gutter-handle {
-  background: #3f3f46 !important; /* zinc-700 */
-}
-
-/* Premium Global Styles */
-body {
-  font-family: 'Inter', sans-serif;
-  background-color: #f8fafc; /* slate-50 */
-  color: #0f172a; /* slate-900 */
+  --font-sans: 'IBM Plex Sans Variable', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  /* We use .dark class mainly, but system pref backup */
-}
-
-.dark body {
-  background-color: #09090b; /* zinc-950 */
-  color: #f4f4f5; /* zinc-100 */
-}
-
-/* Glassmorphism Utilities */
-.glass {
-  background: rgba(240, 249, 255, 0.85); /* Tinted transparent blue-ish white */
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-}
-
-.dark .glass {
-  background: rgba(24, 24, 27, 0.6); /* zinc-950 alpha */
-  border: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.glass-panel {
-  background: rgba(240, 249, 255, 0.7); /* Tinted transparent blue-ish white */
-  backdrop-filter: blur(20px); /* Stronger blur */
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.6); /* clear border */
-  box-shadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.05),
-    /* Softer shadow */ 0 10px 15px -3px rgba(0, 0, 0, 0.05);
-}
-
-.dark .glass-panel {
-  background: rgba(9, 9, 11, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.3),
-    0 2px 4px -1px rgba(0, 0, 0, 0.1);
-}
-
-/* Animations */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 20px, 0);
+@layer base {
+  html {
+    color-scheme: light dark;
   }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    @apply bg-canvas font-sans text-sm text-ink antialiased;
+  }
+  button:not(:disabled),
+  label:has(input[type='radio'], input[type='file']) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 }
 
-.animate-fade-in-up {
-  animation: fadeInUp 0.5s ease-out forwards;
-  opacity: 0; /* logic handles delay */
-}
-
-@keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translate3d(0, -20px, 0);
+@layer components {
+  .btn {
+    @apply inline-flex h-8 items-center justify-center gap-2 rounded-md px-3 font-medium whitespace-nowrap text-ink transition-colors hover:bg-raised disabled:pointer-events-none disabled:opacity-45;
   }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
+  .btn-outline {
+    @apply border border-line bg-surface;
+  }
+  .btn-primary {
+    @apply bg-accent text-on-accent hover:bg-accent-strong;
+  }
+  .btn-danger {
+    @apply border border-danger text-danger;
+  }
+  .btn-icon {
+    @apply w-8 px-0;
+  }
+  .field {
+    @apply h-9 w-full rounded-md border border-control bg-surface px-3 text-ink placeholder:text-muted;
+  }
+  .choice {
+    @apply flex items-start gap-3 rounded-md border border-line p-3 transition-colors hover:border-control has-checked:border-accent has-checked:bg-raised;
+  }
+  .choice input {
+    @apply mt-0.5 size-4 shrink-0 accent-accent;
+  }
+  .dialog {
+    @apply flex max-h-[85dvh] flex-col gap-5 overflow-auto rounded-lg border border-line bg-surface p-5 text-ink shadow-xl;
+  }
+  .dialog-title {
+    @apply text-lg font-semibold;
+  }
+  .dialog-actions {
+    @apply flex justify-end gap-2;
   }
 }
 
-.animate-fade-in-down {
-  animation: fadeInDown 0.5s ease-out forwards;
+.dialog-backdrop {
+  background: rgb(6 14 13 / 0.5);
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.5s ease-out forwards;
+/* Thymeleaf expressions inside Monaco */
+.th-variable {
+  color: light-dark(#1f5fa8, #8fc1f5) !important;
+  background: light-dark(#1f5fa814, #8fc1f51f);
+  border-radius: 3px;
+}
+.th-inline {
+  color: light-dark(#1f6765, #74bdb8) !important;
+  background: light-dark(#2e6c6a1a, #74bdb824);
+  border-radius: 3px;
+}
+.th-link {
+  color: light-dark(#96420f, #eba678) !important;
+  background: light-dark(#96420f14, #eba6781f);
+  border-radius: 3px;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
